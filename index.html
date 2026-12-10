@@ -96,24 +96,18 @@
 
     <!-- WIDOK 1: GARAŻ -->
     <section id="view-garage" class="space-y-4">
-      <div id="empty-garage-box" class="hidden flex flex-col items-center justify-center text-center py-14 px-6 glass-card mt-4">
+      <div id="empty-garage-box" class="hidden flex flex-col items-center justify-center text-center py-16 px-6 glass-card mt-6">
         <div class="w-20 h-20 rounded-3xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-5 text-blue-400">
           <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 11l1.5-4.5A2 2 0 0110.4 5h3.2a2 2 0 011.9 1.5L17 11M5 11h14a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H7v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H4a1 1 0 01-1-1v-4a1 1 0 011-1z"/>
           </svg>
         </div>
         <h2 class="text-xl font-bold text-white mb-2">Twój garaż jest pusty</h2>
-        <p class="text-sm text-slate-400 max-w-xs mb-6">Dodaj swój pierwszy samochód lub zaimportuj wcześniej zapisaną kopię zapasową JSON.</p>
-        <div class="w-full max-w-xs space-y-2.5">
-          <button onclick="openCarModal()" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-98 text-white font-semibold py-3.5 px-5 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span>Dodaj pierwszy samochód</span>
-          </button>
-          <label class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-3 px-5 rounded-xl border border-slate-700 flex items-center justify-center gap-2 cursor-pointer transition text-sm">
-            <span>Importuj kopię (.json)</span>
-            <input type="file" accept=".json,application/json,*/*" onchange="importBackupJson(event)" class="hidden" />
-          </label>
-        </div>
+        <p class="text-sm text-slate-400 max-w-xs mb-6">Dodaj swój pierwszy samochód, aby zapisywać naprawy ze zdjęciami, pilnować OC oraz przeglądu.</p>
+        <button onclick="openCarModal()" class="w-full max-w-xs bg-blue-600 hover:bg-blue-500 active:scale-98 text-white font-semibold py-3.5 px-5 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Dodaj pierwszy samochód</span>
+        </button>
       </div>
 
       <div id="garage-cards-list" class="space-y-3"></div>
@@ -167,7 +161,9 @@
         </div>
       </div>
 
+      <!-- Przegląd i OC/AC z przyciskiem Przypomnij (+1 rok do kalendarza) -->
       <div class="grid grid-cols-2 gap-3">
+        <!-- Przegląd -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -176,11 +172,18 @@
             </div>
             <p id="date-inspection" class="text-sm font-bold text-white mt-1">Nie ustawiono</p>
           </div>
-          <button onclick="renewDate('inspection')" class="mt-3 w-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
-            +1 rok
-          </button>
+          <div class="mt-3 grid grid-cols-2 gap-1.5">
+            <button onclick="renewDate('inspection')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
+              +1 rok
+            </button>
+            <button onclick="addCalendarReminder('inspection')" class="text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 py-1.5 rounded-lg transition flex items-center justify-center gap-1" title="Dodaj przypomnienie do kalendarza za rok">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Przypomnij</span>
+            </button>
+          </div>
         </div>
 
+        <!-- Polisa OC / AC -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -190,9 +193,15 @@
             <p id="date-insurance" class="text-sm font-bold text-white mt-1">Nie ustawiono</p>
             <p id="policy-number-text" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
           </div>
-          <button onclick="renewDate('insurance')" class="mt-3 w-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
-            +1 rok
-          </button>
+          <div class="mt-3 grid grid-cols-2 gap-1.5">
+            <button onclick="renewDate('insurance')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
+              +1 rok
+            </button>
+            <button onclick="addCalendarReminder('insurance')" class="text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 py-1.5 rounded-lg transition flex items-center justify-center gap-1" title="Dodaj przypomnienie do kalendarza za rok">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Przypomnij</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -301,7 +310,7 @@
 
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Kopia zapasowa danych (JSON)</h3>
-        <p class="text-xs text-slate-400">Dane zapisują się lokalnie w pamięci Twojego urządzenia. Możesz wyeksportować plik kopii, aby przenieść dane na inny telefon.</p>
+        <p class="text-xs text-slate-400">Dane zapisują się lokalnie w pamięci Twojego urządzenia. Możesz wyeksportować lub wczytać plik kopii zapasowej.</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="exportBackupJson()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 transition">
             Eksportuj kopię
@@ -912,6 +921,76 @@
       renderCarDashboard();
     }
 
+    // ==========================================
+    // PRZYPOMNIENIE W KALENDARZU (+1 ROK)
+    // ==========================================
+    function addCalendarReminder(type) {
+      const car = getActiveCar();
+      if (!car) return;
+
+      // Wyznacz datę ZA ROK od wpisanej daty polisy/przeglądu (lub od dzisiaj, jeśli brak)
+      const sourceIso = car[type] || getTodayISO();
+      const parts = sourceIso.split('-').map(Number);
+      const targetDate = new Date(parts[0] + 1, parts[1] - 1, parts[2], 9, 0, 0);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const y = targetDate.getFullYear();
+      const m = pad(targetDate.getMonth() + 1);
+      const d = pad(targetDate.getDate());
+      const dateCompact = `${y}${m}${d}`;
+
+      const nextDay = new Date(targetDate.getTime() + 86400000);
+      const ny = nextDay.getFullYear();
+      const nm = pad(nextDay.getMonth() + 1);
+      const nd = pad(nextDay.getDate());
+      const nextDateCompact = `${ny}${nm}${nd}`;
+
+      const carLabel = `${car.brand} ${car.model}${car.plate ? ' (' + car.plate + ')' : ''}`;
+      const title = type === 'inspection'
+        ? `Przegląd techniczny — ${carLabel}`
+        : `Odnowienie polisy OC/AC — ${carLabel}`;
+
+      const description = type === 'inspection'
+        ? `Kończy się ważność badania technicznego pojazdu ${carLabel}. Umów wizytę na stacji kontroli pojazdów.`
+        : `Kończy się ważność polisy OC/AC dla pojazdu ${carLabel}${car.policy ? ' (Nr polisy: ' + car.policy + ')' : ''}.`;
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Fura App//Przypomnienie//PL',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:fura-${type}-${car.id}-${Date.now()}@fura.app`,
+        `DTSTAMP:${dateCompact}T080000Z`,
+        `DTSTART;VALUE=DATE:${dateCompact}`,
+        `DTEND;VALUE=DATE:${nextDateCompact}`,
+        `SUMMARY:${title}`,
+        `DESCRIPTION:${description}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-P7D',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${title}`,
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Przypomnienie_${type === 'inspection' ? 'Przeglad' : 'OC'}_${d}-${m}-${y}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
     function copyVin() {
       const car = getActiveCar();
       if (car && car.vin && navigator.clipboard) {
@@ -1259,7 +1338,10 @@
 
     async function exportCarPdf() {
       const car = getActiveCar();
-      if (!car) return;
+      if (!car) {
+        alert('Najpierw wybierz samochód.');
+        return;
+      }
 
       const btn = document.getElementById('btn-export-pdf');
       const oldText = btn.textContent;
