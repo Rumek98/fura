@@ -163,7 +163,6 @@
 
       <!-- Przegląd i OC/AC z przyciskiem Przypomnij (+1 rok do kalendarza) -->
       <div class="grid grid-cols-2 gap-3">
-        <!-- Przegląd -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -183,7 +182,6 @@
           </div>
         </div>
 
-        <!-- Polisa OC / AC -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -630,6 +628,13 @@
     let currentView = 'garage';
     let tempCarPhoto = '';
     let tempRepairPhotos = [];
+    let ignoreNextPopstate = false;
+
+    function pushHistoryStep() {
+      try {
+        history.pushState({ furaApp: true, ts: Date.now() }, '');
+      } catch (e) {}
+    }
 
     function loadState() {
       try {
@@ -695,9 +700,11 @@
       activeCarId = carId;
       currentView = 'dashboard';
       renderAll();
+      pushHistoryStep();
     }
 
     function switchTab(tab) {
+      const prevView = currentView;
       if (tab === 'garage') {
         goToGarage();
         return;
@@ -705,6 +712,7 @@
       if (tab === 'more') {
         currentView = 'more';
         renderAll();
+        if (currentView !== prevView) pushHistoryStep();
         return;
       }
       if (state.cars.length === 0) {
@@ -716,6 +724,9 @@
       }
       currentView = tab;
       renderAll();
+      if (currentView !== 'garage' && currentView !== prevView) {
+        pushHistoryStep();
+      }
     }
 
     function renderAll() {
@@ -921,14 +932,10 @@
       renderCarDashboard();
     }
 
-    // ==========================================
-    // PRZYPOMNIENIE W KALENDARZU (+1 ROK)
-    // ==========================================
     function addCalendarReminder(type) {
       const car = getActiveCar();
       if (!car) return;
 
-      // Wyznacz datę ZA ROK od wpisanej daty polisy/przeglądu (lub od dzisiaj, jeśli brak)
       const sourceIso = car[type] || getTodayISO();
       const parts = sourceIso.split('-').map(Number);
       const targetDate = new Date(parts[0] + 1, parts[1] - 1, parts[2], 9, 0, 0);
@@ -1033,6 +1040,7 @@
         document.getElementById('car-modal-title').textContent = 'Dodaj samochód';
       }
       document.getElementById('car-modal').classList.remove('hidden');
+      pushHistoryStep();
     }
 
     function closeCarModal() {
@@ -1104,6 +1112,7 @@
       if (!car) return;
       document.getElementById('quick-mileage-input').value = car.mileage || '';
       document.getElementById('mileage-modal').classList.remove('hidden');
+      pushHistoryStep();
     }
 
     function closeMileageModal() {
@@ -1150,6 +1159,7 @@
       }
 
       document.getElementById('repair-modal').classList.remove('hidden');
+      pushHistoryStep();
     }
 
     function closeRepairModal() {
@@ -1578,6 +1588,7 @@
     function openPhotoViewer(src) {
       document.getElementById('photo-viewer-img').src = src;
       document.getElementById('photo-viewer-modal').classList.remove('hidden');
+      pushHistoryStep();
     }
 
     function closePhotoViewer() {
@@ -1592,6 +1603,44 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+
+    window.addEventListener('popstate', () => {
+      if (ignoreNextPopstate) {
+        ignoreNextPopstate = false;
+        return;
+      }
+
+      if (!document.getElementById('photo-viewer-modal').classList.contains('hidden')) {
+        closePhotoViewer();
+        return;
+      }
+      if (!document.getElementById('repair-modal').classList.contains('hidden')) {
+        closeRepairModal();
+        return;
+      }
+      if (!document.getElementById('mileage-modal').classList.contains('hidden')) {
+        closeMileageModal();
+        return;
+      }
+      if (!document.getElementById('car-modal').classList.contains('hidden')) {
+        closeCarModal();
+        return;
+      }
+
+      if (currentView === 'repairs' || currentView === 'stats' || currentView === 'more') {
+        if (getActiveCar()) {
+          currentView = 'dashboard';
+          renderAll();
+          pushHistoryStep();
+          return;
+        }
+      }
+
+      if (currentView === 'dashboard' && activeCarId) {
+        goToGarage();
+        return;
+      }
+    });
 
     loadState();
     renderAll();
