@@ -244,6 +244,17 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
+                            <label class="text-xs text-slate-400 block mb-1">Marka *</label>
+                            <input type="text" id="car-brand" required placeholder="np. Audi" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">Model *</label>
+                            <input type="text" id="car-model" required placeholder="np. A4 B9" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
                             <label class="text-xs text-slate-400 block mb-1">Rok produkcji</label>
                             <input type="number" id="car-year" min="1950" max="2030" placeholder="np. 2019" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
                         </div>
@@ -289,56 +300,6 @@
                         <div>
                             <label class="text-xs text-slate-400 block mb-1">Ważność OC/AC</label>
                             <input type="date" id="car-insurance" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Rok produkcji *</label>
-                            <input type="number" id="car-year" required min="1950" max="2030" placeholder="2019" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Nr rejestracyjny *</label>
-                            <input type="text" id="car-plate" required placeholder="WA 12345" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white uppercase outline-none focus:border-blue-500">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Przebieg (km) *</label>
-                            <input type="number" id="car-mileage" required min="0" placeholder="145000" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Rodzaj paliwa</label>
-                            <select id="car-fuel" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                                <option value="Benzyna">Benzyna</option>
-                                <option value="Diesel">Diesel</option>
-                                <option value="Benzyna + LPG">Benzyna + LPG</option>
-                                <option value="Hybryda">Hybryda</option>
-                                <option value="Elektryczny">Elektryczny</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Silnik / Moc</label>
-                            <input type="text" id="car-engine" placeholder="2.0 TDI 190 KM" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Numer VIN</label>
-                            <input type="text" id="car-vin" maxlength="17" placeholder="WAUZZZ..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white uppercase font-mono text-xs outline-none focus:border-blue-500">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 pt-1">
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Ważność przeglądu *</label>
-                            <input type="date" id="car-inspection" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label class="text-xs text-slate-400 block mb-1">Ważność OC/AC *</label>
-                            <input type="date" id="car-insurance" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-blue-500">
                         </div>
                     </div>
 
@@ -1434,39 +1395,6 @@
             saveState();
             closeModal('modal-mileage');
             showToast(newMileage !== null ? `Zaktualizowano przebieg: ${formatNumber(newMileage)} km` : 'Wyczyszczono przebieg');
-            renderApp();
-        }
-
-        function deleteCurrentCar() {
-            const id = document.getElementById('car-id').value;
-            if (!id || state.cars.length <= 1) return;
-            state.cars = state.cars.filter(c => c.id !== id);
-            state.repairs = state.repairs.filter(r => r.carId !== id);
-            state.activeCarId = state.cars[0].id;
-            saveState();
-            closeModal('modal-car-form');
-            showToast('Usunięto pojazd z garażu.');
-            renderApp();
-        }
-
-        // Szybka edycja przebiegu
-        function openMileageModal() {
-            const car = getActiveCar();
-            document.getElementById('mileage-modal-car-name').textContent = `${car.brand} ${car.model} (${car.plate})`;
-            document.getElementById('quick-mileage-input').value = car.mileage;
-            document.getElementById('prev-mileage-hint').textContent = formatNumber(car.mileage);
-            openModal('modal-mileage');
-            setTimeout(() => document.getElementById('quick-mileage-input').focus(), 100);
-        }
-
-        function saveQuickMileage(event) {
-            event.preventDefault();
-            const car = getActiveCar();
-            const newMileage = Number(document.getElementById('quick-mileage-input').value);
-            car.mileage = newMileage;
-            saveState();
-            closeModal('modal-mileage');
-            showToast(`Zaktualizowano przebieg: ${formatNumber(newMileage)} km`);
             renderApp();
         }
 
