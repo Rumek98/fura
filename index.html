@@ -1414,29 +1414,63 @@
     }
 
     function importBackupJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.cars) || !Array.isArray(parsed.repairs)) {
-            alert('Nieprawidłowy format pliku kopii zapasowej.');
-            return;
-          }
-          if (!confirm(`Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw)? Obecne dane zostaną zastąpione.`)) return;
-          state.cars = parsed.cars;
-          state.repairs = parsed.repairs;
-          saveState();
-          goToGarage();
-          alert('Kopia zapasowa została przywrócona.');
-        } catch (err) {
-          alert('Błąd podczas odczytu pliku kopii.');
-        }
-      };
-      reader.readAsText(file);
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+      const parsed = JSON.parse(text);
+
+      // Obsługa standardowej struktury { cars, repairs } oraz ewentualnego zagnieżdżenia
+      const rawCars = Array.isArray(parsed.cars)
+        ? parsed.cars
+        : (parsed.data && Array.isArray(parsed.data.cars) ? parsed.data.cars : null);
+      const rawRepairs = Array.isArray(parsed.repairs)
+        ? parsed.repairs
+        : (parsed.data && Array.isArray(parsed.data.repairs) ? parsed.data.repairs : []);
+
+      if (!rawCars) {
+        alert('Nieprawidłowy format pliku kopii zapasowej — brak listy samochodów.');
+        return;
+      }
+
+      if (rawCars.length === 0) {
+        alert('Plik kopii zapasowej nie zawiera żadnych samochodów.');
+        return;
+      }
+
+      if (!confirm(`Wczytać kopię zapasową (${rawCars.length} aut, ${rawRepairs.length} napraw)? Obecne dane zostaną zastąpione.`)) {
+        return;
+      }
+
+      state.cars = rawCars.map((c, index) => ({
+        ...c,
+        id: c.id || ('car_' + Date.now() + '_' + index)
+      }));
+
+      state.repairs = rawRepairs.map((r, index) => ({
+        ...r,
+        id: r.id || ('rep_' + Date.now() + '_' + index),
+        carId: r.carId || state.cars[0].id
+      }));
+
+      saveState();
+      activeCarId = state.cars[0].id;
+      currentView = 'dashboard';
+      renderAll();
+      alert(`Zaimportowano ${state.cars.length} aut i ${state.repairs.length} napraw.`);
+    } catch (err) {
+      console.error(err);
+      alert('Błąd odczytu pliku JSON. Upewnij się, że wybierasz poprawny plik kopii zapasowej.');
+    } finally {
       event.target.value = '';
     }
+  };
+
+  reader.readAsText(file, 'UTF-8');
+}
 
     function compressImage(file, maxWidth = 900, quality = 0.75) {
       return new Promise((resolve) => {
