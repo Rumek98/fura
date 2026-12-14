@@ -320,10 +320,10 @@
         </div>
       </div>
 
-      <!-- Szybki przycisk skanowania paragonu -->
-      <button onclick="openFuelModal(null, true)" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-98 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span>Skanuj paragon aparatem</span>
+      <!-- Przycisk dodawania tankowania (otwiera zakładkę/modal tankowania z przyciskiem skanowania aparatem) -->
+      <button onclick="openFuelModal(null, false)" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-98 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Dodaj tankowanie</span>
       </button>
 
       <!-- Lista tankowań -->
@@ -475,11 +475,12 @@
           <span id="ocr-status-text" class="text-[11px] text-slate-400">Zrób zdjęcie lub wybierz z galerii</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl text-center cursor-pointer transition">
-            Aparat
+          <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl text-center cursor-pointer transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Skanuj aparatem</span>
             <input id="fuel-camera-input" type="file" accept="image/*" capture="environment" onchange="scanReceiptImage(event)" class="hidden" />
           </label>
-          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 text-center cursor-pointer transition">
+          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 text-center cursor-pointer transition flex items-center justify-center">
             Wybierz plik
             <input id="fuel-file-input" type="file" accept="image/*" onchange="scanReceiptImage(event)" class="hidden" />
           </label>
@@ -1958,7 +1959,7 @@
 
       const listEl = document.getElementById('fuel-logs-list');
       if (logs.length === 0) {
-        listEl.innerHTML = `<div class="glass-card p-6 text-center text-xs text-slate-400">Brak zapisanych tankowań. Zeskanuj paragon lub dodaj tankowanie ręcznie.</div>`;
+        listEl.innerHTML = `<div class="glass-card p-6 text-center text-xs text-slate-400">Brak zapisanych tankowań. Kliknij „Dodaj tankowanie”, aby dodać wpis lub zeskanować paragon.</div>`;
         return;
       }
 
