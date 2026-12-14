@@ -11,9 +11,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0f172a" />
 
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js (jsPDF + html2canvas) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -54,11 +55,12 @@
     input, select, textarea {
       color-scheme: dark;
     }
+    /* Ukryty szablon PDF A4 */
     #pdf-render-wrapper {
       position: fixed;
       left: -10000px;
       top: 0;
-      width: 718px;
+      width: 718px; /* ~190mm przy 96 DPI (A4 210mm - 2x10mm marginesu) */
       background: #ffffff;
       color: #0f172a;
       z-index: -1;
@@ -95,8 +97,9 @@
   <!-- GŁÓWNA ZAWARTOŚĆ -->
   <main class="max-w-xl mx-auto px-4 pt-4 pb-8">
 
-    <!-- WIDOK 1: GARAŻ -->
+    <!-- WIDOK 1: GARAŻ (KARTY SAMOCHODÓW) -->
     <section id="view-garage" class="space-y-4">
+      <!-- Pusty garaż -->
       <div id="empty-garage-box" class="hidden flex flex-col items-center justify-center text-center py-16 px-6 glass-card mt-6">
         <div class="w-20 h-20 rounded-3xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-5 text-blue-400">
           <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -104,18 +107,20 @@
           </svg>
         </div>
         <h2 class="text-xl font-bold text-white mb-2">Twój garaż jest pusty</h2>
-        <p class="text-sm text-slate-400 max-w-xs mb-6">Dodaj swój pierwszy samochód, aby zapisywać naprawy, tankowania ze skanem paragonu oraz pilnować OC i przeglądu.</p>
+        <p class="text-sm text-slate-400 max-w-xs mb-6">Dodaj swój pierwszy samochód, aby zapisywać naprawy ze zdjęciami, pilnować OC oraz przeglądu.</p>
         <button onclick="openCarModal()" class="w-full max-w-xs bg-blue-600 hover:bg-blue-500 active:scale-98 text-white font-semibold py-3.5 px-5 rounded-xl shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>Dodaj pierwszy samochód</span>
         </button>
       </div>
 
+      <!-- Lista kart samochodów -->
       <div id="garage-cards-list" class="space-y-3"></div>
     </section>
 
     <!-- WIDOK 2: PANEL WYBRANEGO SAMOCHODU -->
     <section id="view-car-dashboard" class="hidden space-y-4">
+      <!-- Karta główna pojazdu -->
       <div class="glass-card overflow-hidden">
         <div id="car-hero-photo-wrap" class="hidden relative h-44 w-full bg-slate-800">
           <img id="car-hero-photo" src="" alt="Zdjęcie auta" class="w-full h-full object-cover" />
@@ -145,11 +150,13 @@
             </div>
           </div>
 
+          <!-- VIN -->
           <div id="dash-vin-row" class="hidden mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs">
             <span class="text-slate-400">VIN: <strong id="dash-car-vin" class="font-mono text-slate-200"></strong></span>
             <button onclick="copyVin()" class="text-blue-400 hover:text-blue-300 font-medium">Kopiuj VIN</button>
           </div>
 
+          <!-- Przebieg -->
           <div class="mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between">
             <div>
               <span class="text-xs text-slate-400 block">Aktualny przebieg</span>
@@ -164,6 +171,7 @@
 
       <!-- Przegląd i OC/AC -->
       <div class="grid grid-cols-2 gap-3">
+        <!-- Przegląd techniczny -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -172,17 +180,12 @@
             </div>
             <p id="date-inspection" class="text-sm font-bold text-white mt-1">Nie ustawiono</p>
           </div>
-          <div class="mt-3 grid grid-cols-2 gap-1.5">
-            <button onclick="renewDate('inspection')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
-              +1 rok
-            </button>
-            <button onclick="addCalendarReminder('inspection')" class="text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 py-1.5 rounded-lg transition flex items-center justify-center gap-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>Przypomnij</span>
-            </button>
-          </div>
+          <button onclick="renewDate('inspection')" class="mt-3 w-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
+            +1 rok
+          </button>
         </div>
 
+        <!-- Ubezpieczenie OC/AC -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -192,29 +195,19 @@
             <p id="date-insurance" class="text-sm font-bold text-white mt-1">Nie ustawiono</p>
             <p id="policy-number-text" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
           </div>
-          <div class="mt-3 grid grid-cols-2 gap-1.5">
-            <button onclick="renewDate('insurance')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
-              +1 rok
-            </button>
-            <button onclick="addCalendarReminder('insurance')" class="text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 py-1.5 rounded-lg transition flex items-center justify-center gap-1">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>Przypomnij</span>
-            </button>
-          </div>
+          <button onclick="renewDate('insurance')" class="mt-3 w-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg transition">
+            +1 rok
+          </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="openRepairModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-98 text-white font-bold py-3.5 px-3 rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-1.5 text-sm transition">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>Dodaj naprawę</span>
-        </button>
-        <button onclick="openFuelModal()" class="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 active:scale-98 text-white font-bold py-3.5 px-3 rounded-xl shadow-lg shadow-amber-600/20 flex items-center justify-center gap-1.5 text-sm transition">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h10V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14zm10-9h2a2 2 0 012 2v3a2 2 0 004 0V8.5l-2-2"/></svg>
-          <span>Skanuj paragon</span>
-        </button>
-      </div>
+      <!-- Przycisk dodania naprawy -->
+      <button onclick="openRepairModal()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Dodaj naprawę / serwis</span>
+      </button>
 
+      <!-- Ostatnie naprawy na panelu głównym auta -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-slate-200">Ostatnie wpisy serwisowe</h3>
@@ -224,38 +217,7 @@
       </div>
     </section>
 
-    <!-- WIDOK 3: TANKOWANIE -->
-    <section id="view-fuel" class="hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold text-white">Tankowanie i paragon</h2>
-          <p id="fuel-car-subtitle" class="text-xs text-slate-400"></p>
-        </div>
-        <button onclick="openFuelModal()" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-md shadow-amber-600/20">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>Dodaj / Skanuj</span>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="glass-card p-3">
-          <span class="text-[11px] text-slate-400 block">Suma paliwa</span>
-          <span id="fuel-stat-cost" class="text-base font-bold text-amber-400 mt-1 block">0 zł</span>
-        </div>
-        <div class="glass-card p-3">
-          <span class="text-[11px] text-slate-400 block">Łącznie litrów</span>
-          <span id="fuel-stat-liters" class="text-base font-bold text-white mt-1 block">0 L</span>
-        </div>
-        <div class="glass-card p-3">
-          <span class="text-[11px] text-slate-400 block">Śr. spalanie</span>
-          <span id="fuel-stat-avg" class="text-base font-bold text-emerald-400 mt-1 block">—</span>
-        </div>
-      </div>
-
-      <div id="fuel-list" class="space-y-3"></div>
-    </section>
-
-    <!-- WIDOK 4: HISTORIA NAPRAW -->
+    <!-- WIDOK 3: HISTORIA NAPRAW -->
     <section id="view-repairs" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -273,7 +235,7 @@
       <div id="all-repairs-list" class="space-y-3"></div>
     </section>
 
-    <!-- WIDOK 5: STATYSTYKI -->
+    <!-- WIDOK 4: STATYSTYKI -->
     <section id="view-stats" class="hidden space-y-4">
       <div>
         <h2 class="text-lg font-bold text-white">Koszty i statystyki</h2>
@@ -282,20 +244,16 @@
 
       <div class="grid grid-cols-2 gap-3">
         <div class="glass-card p-4">
-          <span class="text-xs text-slate-400 block">Suma wydatków (naprawy + paliwo)</span>
+          <span class="text-xs text-slate-400 block">Suma wydatków</span>
           <span id="stat-total-cost" class="text-xl font-bold text-white mt-1 block">0 zł</span>
         </div>
         <div class="glass-card p-4">
           <span class="text-xs text-slate-400 block">Liczba napraw</span>
           <span id="stat-repairs-count" class="text-xl font-bold text-blue-400 mt-1 block">0</span>
         </div>
-        <div class="glass-card p-4">
-          <span class="text-xs text-slate-400 block">Średni koszt naprawy</span>
+        <div class="glass-card p-4 col-span-2">
+          <span class="text-xs text-slate-400 block">Średni koszt wpisu serwisowego</span>
           <span id="stat-avg-cost" class="text-lg font-bold text-emerald-400 mt-1 block">0 zł</span>
-        </div>
-        <div class="glass-card p-4">
-          <span class="text-xs text-slate-400 block">Wydatki na paliwo</span>
-          <span id="stat-fuel-cost" class="text-lg font-bold text-amber-400 mt-1 block">0 zł</span>
         </div>
       </div>
 
@@ -305,10 +263,11 @@
       </div>
     </section>
 
-    <!-- WIDOK 6: PDF / WIĘCEJ -->
+    <!-- WIDOK 5: PDF / WIĘCEJ -->
     <section id="view-more" class="hidden space-y-4">
       <h2 class="text-lg font-bold text-white">Raport PDF i narzędzia</h2>
 
+      <!-- Generator PDF A4 -->
       <div class="glass-card p-4 space-y-3">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
@@ -316,14 +275,15 @@
           </div>
           <div>
             <h3 class="font-bold text-white text-sm">Eksport książki serwisowej do PDF (A4)</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Generuje pełny dokument A4 z danymi wybranego samochodu, historią napraw, tankowań, zdjęciami oraz numeracją stron.</p>
+            <p id="more-pdf-desc" class="text-xs text-slate-400 mt-0.5">Generuje pełny dokument A4 z danymi wybranego samochodu, historią napraw, zdjęciami oraz numeracją stron.</p>
           </div>
         </div>
-        <button id="btn-export-pdf" onclick="exportCarPdf()" class="w-full bg-rose-600 hover:bg-rose-500 active:scale-98 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md shadow-rose-600/20 transition">
+        <button id="btn-export-pdf" onclick="exportCarPdf()" class="w-full bg-rose-600 hover:bg-rose-500 active:scale-98 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md shadow-rose-600/20 transition disabled:opacity-50 disabled:cursor-not-allowed">
           Pobierz raport PDF (A4)
         </button>
       </div>
 
+      <!-- Telefon Assistance -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Pomoc drogowa — Telefon Assistance</h3>
         <div id="assistance-box" class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
@@ -337,6 +297,7 @@
         </div>
       </div>
 
+      <!-- Instalacja na telefonie -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Instalacja aplikacji na telefonie</h3>
         <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition">
@@ -348,16 +309,17 @@
         </div>
       </div>
 
+      <!-- Kopia zapasowa JSON -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Kopia zapasowa danych (JSON)</h3>
-        <p class="text-xs text-slate-400">Dane zapisują się lokalnie w pamięci Twojego urządzenia. Możesz wyeksportować lub wczytać plik kopii zapasowej.</p>
+        <p class="text-xs text-slate-400">Dane zapisują się lokalnie w pamięci Twojego urządzenia. Możesz wyeksportować plik kopii, aby przenieść dane na inny telefon, lub wgrać zapisaną wcześniej kopię.</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="exportBackupJson()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 transition">
             Eksportuj kopię
           </button>
           <label class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 text-center cursor-pointer transition">
             Importuj kopię
-            <input type="file" accept=".json,application/json,*/*" onchange="importBackupJson(event)" class="hidden" />
+            <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
           </label>
         </div>
       </div>
@@ -367,7 +329,7 @@
 
   <!-- STAŁA DOLNA BELKA NAWIGACJI -->
   <nav class="bottom-nav">
-    <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
+    <div class="max-w-xl mx-auto grid grid-cols-5 h-16">
       <button onclick="goToGarage()" id="nav-garage" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">Garaż</span>
@@ -376,11 +338,6 @@
       <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
         <span class="text-[10px] font-semibold">Auto</span>
-      </button>
-
-      <button onclick="switchTab('fuel')" id="nav-fuel" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h10V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14zm10-9h2a2 2 0 012 2v3a2 2 0 004 0V8.5l-2-2"/></svg>
-        <span class="text-[10px] font-semibold">Paliwo</span>
       </button>
 
       <button onclick="switchTab('repairs')" id="nav-repairs" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
@@ -400,92 +357,1172 @@
     </div>
   </nav>
 
-  <!-- MODAL: TANKOWANIE + SKANOWANIE PARAGONU -->
-  <div id="fuel-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
+  <!-- MODAL: DODAJ / EDYTUJ SAMOCHÓD -->
+  <div id="car-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
     <div class="max-w-lg mx-auto glass-card p-5 my-4">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="fuel-modal-title" class="text-lg font-bold text-white">Tankowanie i skan paragonu</h3>
-        <button onclick="closeFuelModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+        <h3 id="car-modal-title" class="text-lg font-bold text-white">Dodaj samochód</h3>
+        <button onclick="closeCarModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <div class="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold text-amber-300">Skanuj paragon stacji paliw</p>
-            <p class="text-[11px] text-slate-300">Zrób wyraźne zdjęcie lub wybierz z galerii — aplikacja spróbuje wypełnić pola automatycznie.</p>
-          </div>
-          <label class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0 transition">
-            <span>Wybierz zdjęcie</span>
-            <input id="fuel-receipt-input" type="file" accept="image/*" capture="environment" onchange="handleReceiptScan(event)" class="hidden" />
-          </label>
-        </div>
-
-        <div id="ocr-status-box" class="hidden text-xs bg-slate-900/90 border border-slate-700 rounded-lg p-2.5 space-y-1">
-          <div class="flex items-center justify-between">
-            <span id="ocr-status-text" class="text-amber-300 font-semibold">Odczytywanie paragonu...</span>
-            <span id="ocr-progress-pct" class="text-slate-400 font-mono">0%</span>
-          </div>
-          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="ocr-progress-bar" class="h-full bg-amber-500 transition-all duration-150" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div id="fuel-receipt-preview-wrap" class="hidden flex items-center gap-3 pt-1">
-          <img id="fuel-receipt-preview" src="" class="w-16 h-20 object-cover rounded-lg border border-slate-700" />
-          <div class="flex-1 min-w-0">
-            <button type="button" onclick="toggleOcrRawText()" class="text-[11px] text-blue-400 underline">Pokaż / ukryj odczytany tekst</button>
-            <button type="button" onclick="clearFuelReceipt()" class="block text-[11px] text-rose-400 mt-1">Usuń zdjęcie paragonu</button>
-          </div>
-        </div>
-
-        <pre id="ocr-raw-text" class="hidden text-[10px] text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg p-2 max-h-28 overflow-y-auto whitespace-pre-wrap"></pre>
-      </div>
-
-      <form id="fuel-form" onsubmit="saveFuel(event)" class="space-y-3.5">
-        <input type="hidden" id="fuel-id" />
+      <form id="car-form" onsubmit="saveCar(event)" class="space-y-3.5">
+        <input type="hidden" id="car-id" />
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-300 mb-1">Data tankowania *</label>
-            <input id="fuel-date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <label class="block text-xs text-slate-300 mb-1">Marka *</label>
+            <input id="car-brand" type="text" required placeholder="np. Audi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
+            <label class="block text-xs text-slate-300 mb-1">Model *</label>
+            <input id="car-model" type="text" required placeholder="np. A4 B8" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Rok produkcji</label>
+            <input id="car-year" type="number" placeholder="np. 2016" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nr rejestracyjny</label>
+            <input id="car-plate" type="text" placeholder="np. WA 12345" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
             <label class="block text-xs text-slate-400 mb-1">Rodzaj paliwa</label>
-            <select id="fuel-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-              <option value="Benzyna (PB95/98)">Benzyna (PB95/98)</option>
-              <option value="Diesel (ON)">Diesel (ON)</option>
-              <option value="LPG / Autogaz">LPG / Autogaz</option>
-              <option value="Prąd / Ładowanie">Prąd / Ładowanie</option>
+            <select id="car-fuel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="">Wybierz...</option>
+              <option value="Benzyna">Benzyna</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Benzyna + LPG">Benzyna + LPG</option>
+              <option value="Hybryda">Hybryda</option>
+              <option value="Elektryczny">Elektryczny</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Silnik / Moc</label>
+            <input id="car-engine" type="text" placeholder="np. 2.0 TDI 150 KM" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Aktualny przebieg (km)</label>
+            <input id="car-mileage" type="number" min="0" placeholder="np. 185000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Numer VIN</label>
+            <input id="car-vin" type="text" maxlength="17" placeholder="17 znaków" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Ważność przeglądu</label>
+            <input id="car-inspection" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Ważność OC / AC</label>
+            <input id="car-insurance" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Numer polisy OC/AC</label>
+            <input id="car-policy" type="text" placeholder="np. POL/2026/9981" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Telefon Assistance</label>
+            <input id="car-assistance" type="tel" placeholder="np. +48 22 123 45 67" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Zdjęcie samochodu (opcjonalnie)</label>
+          <input id="car-photo-input" type="file" accept="image/*" onchange="handleCarPhotoUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-blue-400 file:font-semibold" />
+          <div id="car-photo-preview-wrap" class="hidden mt-2 relative inline-block">
+            <img id="car-photo-preview" src="" class="h-24 w-36 object-cover rounded-xl border border-slate-700" />
+            <button type="button" onclick="clearCarPhoto()" class="absolute -top-2 -right-2 bg-rose-600 text-white w-6 h-6 rounded-full text-xs font-bold">✕</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeCarModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl text-sm">Anuluj</button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-blue-600/25">Zapisz auto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SZYBKA EDYCJA PRZEBIEGU -->
+  <div id="mileage-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white">Aktualizuj przebieg</h3>
+        <button onclick="closeMileageModal()" class="p-1 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Nowy stan licznika (km)</label>
+        <input id="quick-mileage-input" type="number" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-3 text-base font-bold text-white" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeMileageModal()" class="flex-1 bg-slate-800 text-slate-300 font-semibold py-2.5 rounded-xl text-sm">Anuluj</button>
+        <button onclick="saveQuickMileage()" class="flex-1 bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DODAJ / EDYTUJ NAPRAWĘ -->
+  <div id="repair-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto glass-card p-5 my-4">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="repair-modal-title" class="text-lg font-bold text-white">Dodaj naprawę</h3>
+        <button onclick="closeRepairModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="repair-form" onsubmit="saveRepair(event)" class="space-y-3.5">
+        <input type="hidden" id="repair-id" />
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Co zostało zrobione? *</label>
+          <input id="repair-title" type="text" required placeholder="np. Wymiana oleju i filtrów, klocki przód" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Data naprawy *</label>
+            <input id="repair-date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kategoria</label>
+            <select id="repair-category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="Serwis olejowy / filtry">Serwis olejowy / filtry</option>
+              <option value="Hamulce">Hamulce</option>
+              <option value="Zawieszenie i układ kierowniczy">Zawieszenie i układ kierowniczy</option>
+              <option value="Silnik i osprzęt">Silnik i osprzęt</option>
+              <option value="Rozrząd">Rozrząd</option>
+              <option value="Opony / felgi">Opony / felgi</option>
+              <option value="Klimatyzacja">Klimatyzacja</option>
+              <option value="Elektryka / akumulator">Elektryka / akumulator</option>
+              <option value="Blacharstwo / lakier">Blacharstwo / lakier</option>
+              <option value="Inne">Inne</option>
             </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Kwota (zł) *</label>
-            <input id="fuel-cost" type="number" step="0.01" min="0" required oninput="syncFuelFromCost()" placeholder="np. 280.50" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Ilość (L) *</label>
-            <input id="fuel-liters" type="number" step="0.01" min="0" required oninput="syncFuelFromLiters()" placeholder="np. 45.20" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Cena / L (zł)</label>
-            <input id="fuel-price-per-liter" type="number" step="0.001" min="0" oninput="syncFuelFromPrice()" placeholder="np. 6.20" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-        </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Przebieg (km)</label>
-            <input id="fuel-mileage" type="number" min="0" placeholder="np. 186500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <label class="block text-xs text-slate-400 mb-1">Przebieg przy naprawie (km)</label>
+            <input id="repair-mileage" type="number" min="0" placeholder="np. 186200" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Stacja paliw</label>
-            <input id="fuel-station" type="text" placeholder="np. Orlen, Circle K" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <label class="block text-xs text-slate-400 mb-1">Koszt całkowity (zł)</label>
+            <input id="repair-cost" type="number" step="0.01" min="0" placeholder="np. 650" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input id="fuel-full-tank" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-amber-600" />
-          <span>Tankowanie do pełna (uwzględniaj
+          <input id="repair-update-car-mileage" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-blue-600" />
+          <span>Zaktualizuj przebieg samochodu, jeśli wpisany jest wyższy</span>
+        </label>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Warsztat / miejsce wykonania</label>
+          <input id="repair-workshop" type="text" placeholder="np. Auto-Serwis Kowalski" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Dodatkowe uwagi / użyte części</label>
+          <textarea id="repair-notes" rows="2" placeholder="np. Olej Motul 5W30, filtr Mann..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Zdjęcia paragonu, faktury lub usterki (możesz dodać kilka)</label>
+          <input id="repair-photos-input" type="file" accept="image/*" multiple onchange="handleRepairPhotosUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-blue-400 file:font-semibold" />
+          <div id="repair-photos-preview" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeRepairModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl text-sm">Anuluj</button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-blue-600/25">Zapisz naprawę</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PODGLĄD ZDJĘCIA PEŁNOEKRANOWY -->
+  <div id="photo-viewer-modal" onclick="closePhotoViewer()" class="hidden fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
+    <button onclick="closePhotoViewer()" class="absolute top-4 right-4 bg-slate-800 text-white w-10 h-10 rounded-full font-bold">✕</button>
+    <img id="photo-viewer-img" src="" class="max-w-full max-h-[88vh] rounded-xl object-contain" />
+  </div>
+
+  <!-- UKRYTY SZABLON DO GENEROWANIA PDF W FORMACIE A4 -->
+  <div id="pdf-render-wrapper">
+    <div id="pdf-content" style="width: 718px; padding: 12px 16px; background: #ffffff; color: #0f172a; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.45;"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // KONFIGURACJA PWA (MANIFEST + IKONA)
+    // ==========================================
+    (function setupPwa() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#2563eb');
+        grad.addColorStop(1, '#4f46e5');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 180px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('F', 256, 268);
+
+        const iconUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = iconUrl;
+        document.head.appendChild(appleIcon);
+
+        const manifest = {
+          name: 'Fura — Książka Serwisowa',
+          short_name: 'Fura',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {}
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-pwa-install');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btn-pwa-install').classList.add('hidden');
+    }
+
+    // ==========================================
+    // STAN APLIKACJI I LOCALSTORAGE
+    // ==========================================
+    const STORAGE_KEY = 'fura_app_data_v2';
+    let state = {
+      cars: [],
+      repairs: []
+    };
+    let activeCarId = null;
+    let currentView = 'garage';
+    let tempCarPhoto = '';
+    let tempRepairPhotos = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.cars = Array.isArray(parsed.cars) ? parsed.cars : [];
+          state.repairs = Array.isArray(parsed.repairs) ? parsed.repairs : [];
+        }
+      } catch (e) {
+        console.error('Błąd odczytu danych:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('Brak miejsca w pamięci przeglądarki. Usuń część starych zdjęć lub wyeksportuj kopię zapasową.');
+      }
+    }
+
+    function getActiveCar() {
+      return state.cars.find(c => c.id === activeCarId) || null;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function formatDatePL(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatNumber(n) {
+      if (n === null || n === undefined || n === '') return '';
+      return Number(n).toLocaleString('pl-PL');
+    }
+
+    function getDaysDiff(isoDate) {
+      if (!isoDate) return null;
+      const today = new Date(getTodayISO());
+      const target = new Date(isoDate);
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    // ==========================================
+    // NAWIGACJA MIĘDZY EKRANAMI
+    // ==========================================
+    function goToGarage() {
+      activeCarId = null;
+      currentView = 'garage';
+      renderAll();
+    }
+
+    function selectCar(carId) {
+      activeCarId = carId;
+      currentView = 'dashboard';
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      if (tab === 'garage') {
+        goToGarage();
+        return;
+      }
+      // Pozwalamy wejść w "PDF / Więcej" nawet bez dodanego samochodu (np. aby wgrać kopię zapasową)
+      if (tab === 'more') {
+        if (!activeCarId && state.cars.length > 0) {
+          activeCarId = state.cars[0].id;
+        }
+        currentView = 'more';
+        renderAll();
+        return;
+      }
+      if (!activeCarId) {
+        if (state.cars.length > 0) {
+          activeCarId = state.cars[0].id;
+        } else {
+          alert('Najpierw dodaj pierwszy samochód w garażu.');
+          goToGarage();
+          return;
+        }
+      }
+      currentView = tab;
+      renderAll();
+    }
+
+    function renderAll() {
+      const views = ['garage', 'car-dashboard', 'repairs', 'stats', 'more'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-blue-400');
+        btn.classList.add('text-slate-400');
+      });
+
+      const backBtn = document.getElementById('btn-back-garage');
+      const headerTitle = document.getElementById('header-title');
+      const headerSub = document.getElementById('header-subtitle');
+      const car = getActiveCar();
+
+      // Widok PDF / Więcej działa niezależnie od tego, czy jest dodane auto
+      if (currentView === 'more') {
+        document.getElementById('view-more').classList.remove('hidden');
+        document.getElementById('nav-more').classList.replace('text-slate-400', 'text-blue-400');
+        if (car) {
+          backBtn.classList.remove('hidden');
+          headerTitle.textContent = `${car.brand} ${car.model}`;
+          headerSub.textContent = car.plate ? car.plate : (car.year ? `Rocznik ${car.year}` : 'Panel pojazdu');
+        } else {
+          backBtn.classList.add('hidden');
+          headerTitle.textContent = 'Fura';
+          headerSub.textContent = 'Narzędzia i kopia zapasowa';
+        }
+        renderMore();
+        return;
+      }
+
+      if (currentView === 'garage' || !car) {
+        currentView = 'garage';
+        document.getElementById('view-garage').classList.remove('hidden');
+        document.getElementById('nav-garage').classList.replace('text-slate-400', 'text-blue-400');
+        backBtn.classList.add('hidden');
+        headerTitle.textContent = 'Fura';
+        headerSub.textContent = state.cars.length > 0 ? `Twoje samochody (${state.cars.length})` : 'Twój garaż i historia napraw';
+        renderGarage();
+        return;
+      }
+
+      // Widok konkretnego samochodu
+      backBtn.classList.remove('hidden');
+      headerTitle.textContent = `${car.brand} ${car.model}`;
+      headerSub.textContent = car.plate ? car.plate : (car.year ? `Rocznik ${car.year}` : 'Panel pojazdu');
+
+      if (currentView === 'dashboard') {
+        document.getElementById('view-car-dashboard').classList.remove('hidden');
+        document.getElementById('nav-dashboard').classList.replace('text-slate-400', 'text-blue-400');
+        renderCarDashboard();
+      } else if (currentView === 'repairs') {
+        document.getElementById('view-repairs').classList.remove('hidden');
+        document.getElementById('nav-repairs').classList.replace('text-slate-400', 'text-blue-400');
+        document.getElementById('repairs-car-subtitle').textContent = `${car.brand} ${car.model}`;
+        renderRepairsList();
+      } else if (currentView === 'stats') {
+        document.getElementById('view-stats').classList.remove('hidden');
+        document.getElementById('nav-stats').classList.replace('text-slate-400', 'text-blue-400');
+        document.getElementById('stats-car-subtitle').textContent = `${car.brand} ${car.model}`;
+        renderStats();
+      }
+    }
+
+    // ==========================================
+    // RENDEROWANIE GARAŻU (KARTY SAMOCHODÓW)
+    // ==========================================
+    function renderGarage() {
+      const emptyBox = document.getElementById('empty-garage-box');
+      const listEl = document.getElementById('garage-cards-list');
+
+      if (state.cars.length === 0) {
+        emptyBox.classList.remove('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      listEl.innerHTML = state.cars.map(car => {
+        const carRepairs = state.repairs.filter(r => r.carId === car.id);
+        const inspDays = getDaysDiff(car.inspection);
+        const insDays = getDaysDiff(car.insurance);
+
+        const statusBadge = (label, days) => {
+          if (days === null) return '';
+          if (days < 0) return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300">${label}: po terminie</span>`;
+          if (days <= 30) return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300">${label}: ${days} dni</span>`;
+          return `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">${label}: OK</span>`;
+        };
+
+        return `
+          <div onclick="selectCar('${car.id}')" class="glass-card p-4 active:scale-99 hover:border-blue-500/50 cursor-pointer transition flex items-center gap-3.5">
+            ${car.photo
+              ? `<img src="${car.photo}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700" />`
+              : `<div class="w-16 h-16 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 shrink-0">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 11l1.5-4.5A2 2 0 0110.4 5h3.2a2 2 0 011.9 1.5L17 11M5 11h14a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H7v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H4a1 1 0 01-1-1v-4a1 1 0 011-1z"/></svg>
+                </div>`
+            }
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-bold text-white text-base truncate">${escapeHtml(car.brand)} ${escapeHtml(car.model)}</h3>
+                <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-xs text-slate-400 flex-wrap">
+                ${car.plate ? `<span class="font-mono font-bold bg-slate-900 px-1.5 py-0.5 rounded text-slate-200">${escapeHtml(car.plate)}</span>` : ''}
+                ${car.year ? `<span>${car.year} r.</span>` : ''}
+                ${car.mileage ? `<span>• ${formatNumber(car.mileage)} km</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 mt-2 flex-wrap">
+                <span class="text-[11px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">Napraw: ${carRepairs.length}</span>
+                ${statusBadge('Przegląd', inspDays)}
+                ${statusBadge('OC', insDays)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // RENDEROWANIE PANELU SAMOCHODU
+    // ==========================================
+    function renderCarDashboard() {
+      const car = getActiveCar();
+      if (!car) return;
+
+      const heroWrap = document.getElementById('car-hero-photo-wrap');
+      const heroImg = document.getElementById('car-hero-photo');
+      if (car.photo) {
+        heroImg.src = car.photo;
+        heroWrap.classList.remove('hidden');
+      } else {
+        heroWrap.classList.add('hidden');
+      }
+
+      document.getElementById('dash-car-name').textContent = `${car.brand} ${car.model}`;
+      const yearEl = document.getElementById('dash-car-year');
+      if (car.year) {
+        yearEl.textContent = `${car.year}`;
+        yearEl.classList.remove('hidden');
+      } else {
+        yearEl.classList.add('hidden');
+      }
+
+      const plateEl = document.getElementById('dash-car-plate');
+      if (car.plate) {
+        plateEl.textContent = car.plate;
+        plateEl.classList.remove('hidden');
+      } else {
+        plateEl.classList.add('hidden');
+      }
+
+      const details = [car.fuel, car.engine].filter(Boolean).join(' • ');
+      document.getElementById('dash-car-engine').textContent = details;
+
+      const vinRow = document.getElementById('dash-vin-row');
+      if (car.vin) {
+        document.getElementById('dash-car-vin').textContent = car.vin;
+        vinRow.classList.remove('hidden');
+      } else {
+        vinRow.classList.add('hidden');
+      }
+
+      document.getElementById('dash-car-mileage').textContent = car.mileage ? `${formatNumber(car.mileage)} km` : 'Nie podano';
+
+      // Przegląd i OC
+      updateExpiryCard('inspection', car.inspection);
+      updateExpiryCard('insurance', car.insurance);
+      document.getElementById('policy-number-text').textContent = car.policy ? `Nr: ${car.policy}` : '';
+
+      // Ostatnie 3 naprawy
+      const carRepairs = state.repairs
+        .filter(r => r.carId === car.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const recentEl = document.getElementById('dash-recent-repairs');
+      if (carRepairs.length === 0) {
+        recentEl.innerHTML = `<div class="glass-card p-5 text-center text-xs text-slate-400">Brak zapisanych napraw dla tego auta. Kliknij przycisk powyżej, aby dodać pierwszą.</div>`;
+      } else {
+        recentEl.innerHTML = carRepairs.slice(0, 3).map(r => renderRepairCardHTML(r)).join('');
+      }
+    }
+
+    function updateExpiryCard(type, isoDate) {
+      const dateEl = document.getElementById(`date-${type}`);
+      const badgeEl = document.getElementById(`badge-${type}`);
+      if (!isoDate) {
+        dateEl.textContent = 'Nie ustawiono';
+        badgeEl.textContent = 'Brak';
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+        return;
+      }
+      dateEl.textContent = formatDatePL(isoDate);
+      const days = getDaysDiff(isoDate);
+      if (days < 0) {
+        badgeEl.textContent = `${Math.abs(days)} dni po`;
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400';
+      } else if (days <= 30) {
+        badgeEl.textContent = `Za ${days} dni`;
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+      } else {
+        badgeEl.textContent = `Za ${days} dni`;
+        badgeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400';
+      }
+    }
+
+    function renewDate(type) {
+      const car = getActiveCar();
+      if (!car) return;
+      const baseDate = car[type] ? new Date(car[type]) : new Date();
+      baseDate.setFullYear(baseDate.getFullYear() + 1);
+      car[type] = baseDate.toISOString().split('T')[0];
+      saveState();
+      renderCarDashboard();
+    }
+
+    function copyVin() {
+      const car = getActiveCar();
+      if (car && car.vin && navigator.clipboard) {
+        navigator.clipboard.writeText(car.vin);
+        alert('Skopiowano numer VIN: ' + car.vin);
+      }
+    }
+
+    // ==========================================
+    // CRUD SAMOCHODY
+    // ==========================================
+    function openCarModal(carId = null) {
+      const form = document.getElementById('car-form');
+      form.reset();
+      tempCarPhoto = '';
+      document.getElementById('car-photo-preview-wrap').classList.add('hidden');
+      document.getElementById('car-id').value = '';
+
+      if (carId) {
+        const car = state.cars.find(c => c.id === carId);
+        if (car) {
+          document.getElementById('car-modal-title').textContent = 'Edytuj samochód';
+          document.getElementById('car-id').value = car.id;
+          document.getElementById('car-brand').value = car.brand || '';
+          document.getElementById('car-model').value = car.model || '';
+          document.getElementById('car-year').value = car.year || '';
+          document.getElementById('car-plate').value = car.plate || '';
+          document.getElementById('car-fuel').value = car.fuel || '';
+          document.getElementById('car-engine').value = car.engine || '';
+          document.getElementById('car-mileage').value = car.mileage || '';
+          document.getElementById('car-vin').value = car.vin || '';
+          document.getElementById('car-inspection').value = car.inspection || '';
+          document.getElementById('car-insurance').value = car.insurance || '';
+          document.getElementById('car-policy').value = car.policy || '';
+          document.getElementById('car-assistance').value = car.assistance || '';
+          if (car.photo) {
+            tempCarPhoto = car.photo;
+            document.getElementById('car-photo-preview').src = car.photo;
+            document.getElementById('car-photo-preview-wrap').classList.remove('hidden');
+          }
+        }
+      } else {
+        document.getElementById('car-modal-title').textContent = 'Dodaj samochód';
+      }
+      document.getElementById('car-modal').classList.remove('hidden');
+    }
+
+    function closeCarModal() {
+      document.getElementById('car-modal').classList.add('hidden');
+    }
+
+    function handleCarPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, 900, 0.75).then(dataUrl => {
+        tempCarPhoto = dataUrl;
+        document.getElementById('car-photo-preview').src = dataUrl;
+        document.getElementById('car-photo-preview-wrap').classList.remove('hidden');
+      });
+    }
+
+    function clearCarPhoto() {
+      tempCarPhoto = '';
+      document.getElementById('car-photo-input').value = '';
+      document.getElementById('car-photo-preview-wrap').classList.add('hidden');
+    }
+
+    function saveCar(event) {
+      event.preventDefault();
+      const id = document.getElementById('car-id').value;
+      const carObj = {
+        id: id || 'car_' + Date.now(),
+        brand: document.getElementById('car-brand').value.trim(),
+        model: document.getElementById('car-model').value.trim(),
+        year: document.getElementById('car-year').value.trim(),
+        plate: document.getElementById('car-plate').value.trim().toUpperCase(),
+        fuel: document.getElementById('car-fuel').value,
+        engine: document.getElementById('car-engine').value.trim(),
+        mileage: document.getElementById('car-mileage').value ? Number(document.getElementById('car-mileage').value) : '',
+        vin: document.getElementById('car-vin').value.trim().toUpperCase(),
+        inspection: document.getElementById('car-inspection').value,
+        insurance: document.getElementById('car-insurance').value,
+        policy: document.getElementById('car-policy').value.trim(),
+        assistance: document.getElementById('car-assistance').value.trim(),
+        photo: tempCarPhoto
+      };
+
+      if (id) {
+        const idx = state.cars.findIndex(c => c.id === id);
+        if (idx !== -1) state.cars[idx] = carObj;
+      } else {
+        state.cars.push(carObj);
+        activeCarId = carObj.id;
+        currentView = 'dashboard';
+      }
+
+      saveState();
+      closeCarModal();
+      renderAll();
+    }
+
+    function deleteActiveCar() {
+      const car = getActiveCar();
+      if (!car) return;
+      if (!confirm(`Czy na pewno usunąć ${car.brand} ${car.model} wraz z jego historią napraw?`)) return;
+      state.cars = state.cars.filter(c => c.id !== car.id);
+      state.repairs = state.repairs.filter(r => r.carId !== car.id);
+      saveState();
+      goToGarage();
+    }
+
+    // Szybki przebieg
+    function openMileageModal() {
+      const car = getActiveCar();
+      if (!car) return;
+      document.getElementById('quick-mileage-input').value = car.mileage || '';
+      document.getElementById('mileage-modal').classList.remove('hidden');
+    }
+
+    function closeMileageModal() {
+      document.getElementById('mileage-modal').classList.add('hidden');
+    }
+
+    function saveQuickMileage() {
+      const car = getActiveCar();
+      if (!car) return;
+      const val = document.getElementById('quick-mileage-input').value;
+      car.mileage = val !== '' ? Number(val) : '';
+      saveState();
+      closeMileageModal();
+      renderCarDashboard();
+    }
+
+    // ==========================================
+    // CRUD NAPRAWY
+    // ==========================================
+    function openRepairModal(repairId = null) {
+      const car = getActiveCar();
+      if (!car) return;
+      document.getElementById('repair-form').reset();
+      document.getElementById('repair-id').value = '';
+      tempRepairPhotos = [];
+      renderTempRepairPhotos();
+
+      if (repairId) {
+        const rep = state.repairs.find(r => r.id === repairId);
+        if (rep) {
+          document.getElementById('repair-modal-title').textContent = 'Edytuj naprawę';
+          document.getElementById('repair-id').value = rep.id;
+          document.getElementById('repair-title').value = rep.title || '';
+          document.getElementById('repair-date').value = rep.date || getTodayISO();
+          document.getElementById('repair-category').value = rep.category || 'Inne';
+          document.getElementById('repair-mileage').value = rep.mileage || '';
+          document.getElementById('repair-cost').value = rep.cost || '';
+          document.getElementById('repair-workshop').value = rep.workshop || '';
+          document.getElementById('repair-notes').value = rep.notes || '';
+          tempRepairPhotos = Array.isArray(rep.photos) ? [...rep.photos] : [];
+          renderTempRepairPhotos();
+        }
+      } else {
+        document.getElementById('repair-modal-title').textContent = 'Dodaj naprawę';
+        document.getElementById('repair-date').value = getTodayISO();
+        if (car.mileage) document.getElementById('repair-mileage').value = car.mileage;
+      }
+
+      document.getElementById('repair-modal').classList.remove('hidden');
+    }
+
+    function closeRepairModal() {
+      document.getElementById('repair-modal').classList.add('hidden');
+    }
+
+    async function handleRepairPhotosUpload(event) {
+      const files = Array.from(event.target.files || []);
+      for (const file of files) {
+        const compressed = await compressImage(file, 950, 0.72);
+        tempRepairPhotos.push(compressed);
+      }
+      renderTempRepairPhotos();
+      event.target.value = '';
+    }
+
+    function renderTempRepairPhotos() {
+      const wrap = document.getElementById('repair-photos-preview');
+      wrap.innerHTML = tempRepairPhotos.map((src, idx) => `
+        <div class="relative">
+          <img src="${src}" class="w-16 h-16 object-cover rounded-lg border border-slate-700" />
+          <button type="button" onclick="removeTempRepairPhoto(${idx})" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white w-5 h-5 rounded-full text-[10px] font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeTempRepairPhoto(idx) {
+      tempRepairPhotos.splice(idx, 1);
+      renderTempRepairPhotos();
+    }
+
+    function saveRepair(event) {
+      event.preventDefault();
+      const car = getActiveCar();
+      if (!car) return;
+
+      const id = document.getElementById('repair-id').value;
+      const mileageVal = document.getElementById('repair-mileage').value;
+      const costVal = document.getElementById('repair-cost').value;
+
+      const repairObj = {
+        id: id || 'rep_' + Date.now(),
+        carId: car.id,
+        title: document.getElementById('repair-title').value.trim(),
+        date: document.getElementById('repair-date').value,
+        category: document.getElementById('repair-category').value,
+        mileage: mileageVal !== '' ? Number(mileageVal) : '',
+        cost: costVal !== '' ? Number(costVal) : 0,
+        workshop: document.getElementById('repair-workshop').value.trim(),
+        notes: document.getElementById('repair-notes').value.trim(),
+        photos: [...tempRepairPhotos]
+      };
+
+      if (id) {
+        const idx = state.repairs.findIndex(r => r.id === id);
+        if (idx !== -1) state.repairs[idx] = repairObj;
+      } else {
+        state.repairs.push(repairObj);
+      }
+
+      if (document.getElementById('repair-update-car-mileage').checked && repairObj.mileage !== '') {
+        if (!car.mileage || Number(repairObj.mileage) > Number(car.mileage)) {
+          car.mileage = Number(repairObj.mileage);
+        }
+      }
+
+      saveState();
+      closeRepairModal();
+      renderAll();
+    }
+
+    function deleteRepair(repairId) {
+      if (!confirm('Usunąć ten wpis serwisowy?')) return;
+      state.repairs = state.repairs.filter(r => r.id !== repairId);
+      saveState();
+      renderAll();
+    }
+
+    function renderRepairCardHTML(r) {
+      const photosHtml = (r.photos && r.photos.length > 0)
+        ? `<div class="flex gap-2 mt-2.5 overflow-x-auto pb-1">
+            ${r.photos.map(p => `<img src="${p}" onclick="openPhotoViewer('${p}')" class="w-14 h-14 object-cover rounded-lg border border-slate-700 cursor-pointer shrink-0" />`).join('')}
+           </div>`
+        : '';
+
+      return `
+        <div class="glass-card p-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md">${escapeHtml(r.category || 'Serwis')}</span>
+              <h4 class="font-bold text-white text-sm mt-1">${escapeHtml(r.title)}</h4>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-bold text-sm text-emerald-400 block">${r.cost ? formatNumber(r.cost) + ' zł' : '0 zł'}</span>
+              <span class="text-[11px] text-slate-400">${formatDatePL(r.date)}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 mt-1.5 text-xs text-slate-400 flex-wrap">
+            ${r.mileage ? `<span>Przebieg: <strong class="text-slate-200">${formatNumber(r.mileage)} km</strong></span>` : ''}
+            ${r.workshop ? `<span>Warsztat: <strong class="text-slate-200">${escapeHtml(r.workshop)}</strong></span>` : ''}
+          </div>
+
+          ${r.notes ? `<p class="text-xs text-slate-300 mt-2 bg-slate-900/60 p-2 rounded-lg">${escapeHtml(r.notes)}</p>` : ''}
+          ${photosHtml}
+
+          <div class="flex justify-end gap-3 mt-2.5 pt-2 border-t border-slate-800 text-xs">
+            <button onclick="openRepairModal('${r.id}')" class="text-blue-400 font-medium">Edytuj</button>
+            <button onclick="deleteRepair('${r.id}')" class="text-rose-400 font-medium">Usuń</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRepairsList() {
+      const car = getActiveCar();
+      if (!car) return;
+      const query = (document.getElementById('repair-search').value || '').toLowerCase().trim();
+      const list = state.repairs
+        .filter(r => r.carId === car.id)
+        .filter(r => !query || `${r.title} ${r.category} ${r.workshop} ${r.notes}`.toLowerCase().includes(query))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const container = document.getElementById('all-repairs-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="glass-card p-6 text-center text-xs text-slate-400">Brak wpisów spełniających kryteria.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(r => renderRepairCardHTML(r)).join('');
+    }
+
+    // ==========================================
+    // STATYSTYKI
+    // ==========================================
+    function renderStats() {
+      const car = getActiveCar();
+      if (!car) return;
+      const list = state.repairs.filter(r => r.carId === car.id);
+      const total = list.reduce((sum, r) => sum + (Number(r.cost) || 0), 0);
+      const avg = list.length ? Math.round(total / list.length) : 0;
+
+      document.getElementById('stat-total-cost').textContent = `${formatNumber(total)} zł`;
+      document.getElementById('stat-repairs-count').textContent = list.length;
+      document.getElementById('stat-avg-cost').textContent = `${formatNumber(avg)} zł`;
+
+      const byCat = {};
+      list.forEach(r => {
+        const cat = r.category || 'Inne';
+        byCat[cat] = (byCat[cat] || 0) + (Number(r.cost) || 0);
+      });
+
+      const catContainer = document.getElementById('stats-categories-list');
+      const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        catContainer.innerHTML = `<p class="text-xs text-slate-400">Brak danych do wyświetlenia wykresu kosztów.</p>`;
+        return;
+      }
+
+      catContainer.innerHTML = entries.map(([cat, val]) => {
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-300 font-medium">${escapeHtml(cat)}</span>
+              <span class="text-white font-bold">${formatNumber(val)} zł (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // ZAKŁADKA PDF / WIĘCEJ (ASSISTANCE + BACKUP)
+    // ==========================================
+    function renderMore() {
+      const car = getActiveCar();
+      const numEl = document.getElementById('more-assistance-number');
+      const callBtn = document.getElementById('more-assistance-call');
+      const pdfBtn = document.getElementById('btn-export-pdf');
+      const pdfDesc = document.getElementById('more-pdf-desc');
+
+      if (car) {
+        pdfBtn.disabled = false;
+        pdfDesc.textContent = `Generuje pełny dokument A4 dla pojazdu ${car.brand} ${car.model} z historią napraw, zdjęciami oraz numeracją stron.`;
+
+        if (car.assistance) {
+          numEl.textContent = car.assistance;
+          callBtn.href = `tel:${car.assistance.replace(/\s+/g, '')}`;
+          callBtn.classList.remove('hidden');
+        } else {
+          numEl.textContent = 'Nie podano numeru';
+          callBtn.classList.add('hidden');
+        }
+      } else {
+        pdfBtn.disabled = true;
+        pdfDesc.textContent = 'Dodaj samochód lub wczytaj kopię zapasową poniżej, aby wygenerować raport PDF.';
+        numEl.textContent = 'Brak wybranego auta';
+        callBtn.classList.add('hidden');
+      }
+    }
+
+    // ==========================================
+    // EKSPORT PDF W FORMACIE A4 + NUMERACJA STRON
+    // ==========================================
+    async function exportCarPdf() {
+      const car = getActiveCar();
+      if (!car) return;
+
+      const btn = document.getElementById('btn-export-pdf');
+      const oldText = btn.textContent;
+      btn.textContent = 'Generowanie pliku PDF A4...';
+      btn.disabled = true;
+
+      try {
+        const carRepairs = state.repairs
+          .filter(r => r.carId === car.id)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const totalCost = carRepairs.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+
+        const pdfContent = document.getElementById('pdf-content');
+        pdfContent.innerHTML = `
+          <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #2563eb; font-weight: bold;">Fura — Książka Serwisowa Pojazdu</div>
+              <div style="font-size: 20px; font-weight: bold; color: #0f172a; margin-top: 2px;">${escapeHtml(car.brand)} ${escapeHtml(car.model)} ${car.year ? '(' + car.year + ')' : ''}</div>
+            </div>
+            <div style="text-align: right; font-size: 10px; color: #475569;">
+              Data wygenerowania:<br/><strong>${formatDatePL(getTodayISO())}</strong>
+            </div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px;">
+            <tr>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Nr rejestracyjny:</strong><br/>${escapeHtml(car.plate || '—')}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Przebieg:</strong><br/>${car.mileage ? formatNumber(car.mileage) + ' km' : '—'}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Paliwo / Silnik:</strong><br/>${escapeHtml([car.fuel, car.engine].filter(Boolean).join(' ') || '—')}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Numer VIN:</strong><br/>${escapeHtml(car.vin || '—')}</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px;"><strong>Przegląd tech.:</strong><br/>${car.inspection ? formatDatePL(car.inspection) : '—'}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px;"><strong>Polisa OC/AC:</strong><br/>${car.insurance ? formatDatePL(car.insurance) : '—'}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px;"><strong>Nr polisy:</strong><br/>${escapeHtml(car.policy || '—')}</td>
+              <td style="border: 1px solid #cbd5e1; padding: 6px 8px;"><strong>Suma wydatków:</strong><br/><strong>${formatNumber(totalCost)} zł</strong></td>
+            </tr>
+          </table>
+
+          <div style="font-size: 13px; font-weight: bold; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">
+            Historia napraw i serwisów (${carRepairs.length})
+          </div>
+
+          ${carRepairs.length === 0
+            ? `<p style="color: #64748b; font-size: 11px;">Brak zapisanych napraw dla tego pojazdu.</p>`
+            : carRepairs.map((r, i) => `
+              <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                  <div style="font-weight: bold; font-size: 12px; color: #0f172a;">${i + 1}. ${escapeHtml(r.title)}</div>
+                  <div style="font-weight: bold; font-size: 12px; color: #047857; white-space: nowrap;">${r.cost ? formatNumber(r.cost) + ' zł' : '0 zł'}</div>
+                </div>
+                <div style="font-size: 10px; color: #475569; margin-top: 3px;">
+                  Data: <strong>${formatDatePL(r.date)}</strong> | Kategoria: ${escapeHtml(r.category || 'Serwis')}
+                  ${r.mileage ? ` | Przebieg: <strong>${formatNumber(r.mileage)} km</strong>` : ''}
+                  ${r.workshop ? ` | Warsztat: ${escapeHtml(r.workshop)}` : ''}
+                </div>
+                ${r.notes ? `<div style="font-size: 10px; color: #334155; margin-top: 4px; background: #f8fafc; padding: 4px 6px; border-radius: 4px;">${escapeHtml(r.notes)}</div>` : ''}
+                ${(r.photos && r.photos.length > 0) ? `
+                  <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">
+                    ${r.photos.map(p => `<img src="${p}" style="width: 115px; height: 85px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 4px;" />`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')
+          }
+        `;
+
+        const opt = {
+          margin: [10, 10, 16, 10], // góra, prawo, dół (miejsce na "Strona X"), lewo w mm
+          filename: `Fura_Raport_${car.brand}_${car.model}_${getTodayISO()}.pdf`.replace(/\s+/g, '_'),
+          image: { type: 'jpeg', quality: 0.92 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            width: 718,
+            windowWidth: 718
+          },
+          jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+          },
+          pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        const worker = html2pdf().set(opt).from(pdfContent).toPdf();
+        const pdf = await worker.get('pdf');
+        const totalPages = pdf.internal.getNumberOfPages();
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        for (let i = 1; i <= totalPages; i++) {
+          pdf.setPage(i);
+          pdf.setFontSize(9);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(`Strona ${i}`, pageWidth / 2, pageHeight - 7, { align: 'center' });
+        }
+
+        await worker.save();
+      } catch (err) {
+        console.error(err);
+        alert('Wystąpił problem podczas generowania PDF.');
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    // ==========================================
+    // KOPIA ZAPASOWA JSON + KOMPRESJA ZDJĘĆ
+    // ==========================================
+    function exportBackupJson() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Fura_Kopia_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.cars) || !Array.isArray(parsed.repairs)) {
+            alert('Nieprawidłowy format pliku kopii zapasowej.');
+            return;
+          }
+          const hasExisting = state.cars.length > 0 || state.repairs.length > 0;
+          const confirmMsg = hasExisting
+            ? `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw)? Obecne dane zostaną zastąpione.`
+            : `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw)?`;
+
+          if (!confirm(confirmMsg)) return;
+          state.cars = parsed.cars;
+          state.repairs = parsed.repairs;
+          saveState();
+          goToGarage();
+          alert('Kopia zapasowa została przywrócona.');
+        } catch (err) {
+          alert('Błąd podczas odczytu pliku kopii.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function compressImage(file, maxWidth = 900, quality = 0.75) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openPhotoViewer(src) {
+      document.getElementById('photo-viewer-img').src = src;
+      document.getElementById('photo-viewer-modal').classList.remove('hidden');
+    }
+
+    function closePhotoViewer() {
+      document.getElementById('photo-viewer-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Start aplikacji
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
