@@ -15,6 +15,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- html2pdf.js (jsPDF + html2canvas) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Tesseract.js (OCR paragonów) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -235,7 +237,55 @@
       <div id="all-repairs-list" class="space-y-3"></div>
     </section>
 
-    <!-- WIDOK 4: STATYSTYKI -->
+    <!-- WIDOK 4: PALIWO (SKAN PARAGONU, STATYSTYKI, PDF) -->
+    <section id="view-fuel" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Tankowania i paliwo</h2>
+          <p id="fuel-car-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportFuelPdf()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+            PDF
+          </button>
+          <button onclick="openFuelModal()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Tankuj</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kafelki statystyk tankowania -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-card p-3.5">
+          <span class="text-xs text-slate-400 block">Wydane na paliwo</span>
+          <span id="fuel-stat-cost" class="text-lg font-bold text-white mt-1 block">0 zł</span>
+        </div>
+        <div class="glass-card p-3.5">
+          <span class="text-xs text-slate-400 block">Łącznie litrów</span>
+          <span id="fuel-stat-liters" class="text-lg font-bold text-blue-400 mt-1 block">0,00 L</span>
+        </div>
+        <div class="glass-card p-3.5">
+          <span class="text-xs text-slate-400 block">Śr. cena / litr</span>
+          <span id="fuel-stat-avg-price" class="text-base font-bold text-emerald-400 mt-1 block">0,00 zł/L</span>
+        </div>
+        <div class="glass-card p-3.5">
+          <span class="text-xs text-slate-400 block">Śr. spalanie</span>
+          <span id="fuel-stat-avg-cons" class="text-base font-bold text-amber-300 mt-1 block">—</span>
+        </div>
+      </div>
+
+      <!-- Szybki przycisk skanowania paragonu -->
+      <button onclick="openFuelModal(null, true)" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-98 text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Skanuj paragon aparatem</span>
+      </button>
+
+      <!-- Lista tankowań -->
+      <div id="fuel-logs-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- WIDOK 5: STATYSTYKI -->
     <section id="view-stats" class="hidden space-y-4">
       <div>
         <h2 class="text-lg font-bold text-white">Koszty i statystyki</h2>
@@ -263,7 +313,7 @@
       </div>
     </section>
 
-    <!-- WIDOK 5: PDF / WIĘCEJ -->
+    <!-- WIDOK 6: PDF / WIĘCEJ -->
     <section id="view-more" class="hidden space-y-4">
       <h2 class="text-lg font-bold text-white">Raport PDF i narzędzia</h2>
 
@@ -329,7 +379,7 @@
 
   <!-- STAŁA DOLNA BELKA NAWIGACJI -->
   <nav class="bottom-nav">
-    <div class="max-w-xl mx-auto grid grid-cols-5 h-16">
+    <div class="max-w-xl mx-auto grid grid-cols-6 h-16">
       <button onclick="goToGarage()" id="nav-garage" class="nav-btn flex flex-col items-center justify-center gap-1 text-blue-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] font-semibold">Garaż</span>
@@ -345,6 +395,11 @@
         <span class="text-[10px] font-semibold">Naprawy</span>
       </button>
 
+      <button onclick="switchTab('fuel')" id="nav-fuel" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-semibold">Paliwo</span>
+      </button>
+
       <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
         <span class="text-[10px] font-semibold">Koszty</span>
@@ -356,6 +411,102 @@
       </button>
     </div>
   </nav>
+
+  <!-- MODAL: DODAJ / EDYTUJ TANKOWANIE + SKAN PARAGONU -->
+  <div id="fuel-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto glass-card p-5 my-4">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="fuel-modal-title" class="text-lg font-bold text-white">Dodaj tankowanie</h3>
+        <button onclick="closeFuelModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Skanowanie paragonu aparatem -->
+      <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3.5 mb-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-emerald-400">Skaner paragonu (OCR)</span>
+          <span id="ocr-status-text" class="text-[11px] text-slate-400">Zrób zdjęcie lub wybierz z galerii</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2.5 px-3 rounded-xl text-center cursor-pointer transition">
+            Aparat
+            <input id="fuel-camera-input" type="file" accept="image/*" capture="environment" onchange="scanReceiptImage(event)" class="hidden" />
+          </label>
+          <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-700 text-center cursor-pointer transition">
+            Wybierz plik
+            <input id="fuel-file-input" type="file" accept="image/*" onchange="scanReceiptImage(event)" class="hidden" />
+          </label>
+        </div>
+        <div id="fuel-receipt-preview-wrap" class="hidden pt-1">
+          <div class="relative inline-block">
+            <img id="fuel-receipt-preview" src="" class="h-24 rounded-lg border border-slate-700 object-cover" />
+            <button type="button" onclick="clearFuelReceipt()" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white w-5 h-5 rounded-full text-[10px] font-bold">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="fuel-form" onsubmit="saveFuel(event)" class="space-y-3.5">
+        <input type="hidden" id="fuel-id" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Data tankowania *</label>
+            <input id="fuel-date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Rodzaj paliwa</label>
+            <select id="fuel-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="Pb95">Pb95</option>
+              <option value="Pb98">Pb98</option>
+              <option value="ON (Diesel)">ON (Diesel)</option>
+              <option value="LPG">LPG</option>
+              <option value="Elektryczny (kWh)">Elektryczny (kWh)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Kwota (zł) *</label>
+            <input id="fuel-cost" type="number" step="0.01" min="0" required oninput="recalcFuelFields('cost')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Litry (L) *</label>
+            <input id="fuel-liters" type="number" step="0.001" min="0" required oninput="recalcFuelFields('liters')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Cena / L (zł)</label>
+            <input id="fuel-price-per-liter" type="number" step="0.001" min="0" oninput="recalcFuelFields('price')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Przebieg (km)</label>
+            <input id="fuel-mileage" type="number" min="0" placeholder="np. 186500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Stacja / uwagi</label>
+            <input id="fuel-station" type="text" placeholder="np. Orlen" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="fuel-full-tank" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-blue-600" />
+          <span>Tankowanie do pełna (uwzględniaj w średnim spalaniu)</span>
+        </label>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="fuel-update-car-mileage" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-blue-600" />
+          <span>Zaktualizuj przebieg samochodu, jeśli wpisany jest wyższy</span>
+        </label>
+
+        <div class="pt-2 flex gap-2.5">
+          <button type="button" onclick="closeFuelModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl text-sm">Anuluj</button>
+          <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-blue-600/25">Zapisz tankowanie</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL: DODAJ / EDYTUJ SAMOCHÓD -->
   <div id="car-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
@@ -632,12 +783,14 @@
     const STORAGE_KEY = 'fura_app_data_v2';
     let state = {
       cars: [],
-      repairs: []
+      repairs: [],
+      fuelLogs: []
     };
     let activeCarId = null;
     let currentView = 'garage';
     let tempCarPhoto = '';
     let tempRepairPhotos = [];
+    let tempFuelReceipt = '';
 
     function loadState() {
       try {
@@ -646,6 +799,7 @@
           const parsed = JSON.parse(raw);
           state.cars = Array.isArray(parsed.cars) ? parsed.cars : [];
           state.repairs = Array.isArray(parsed.repairs) ? parsed.repairs : [];
+          state.fuelLogs = Array.isArray(parsed.fuelLogs) ? parsed.fuelLogs : [];
         }
       } catch (e) {
         console.error('Błąd odczytu danych:', e);
@@ -708,7 +862,6 @@
         goToGarage();
         return;
       }
-      // Pozwalamy wejść w "PDF / Więcej" nawet bez dodanego samochodu (np. aby wgrać kopię zapasową)
       if (tab === 'more') {
         if (!activeCarId && state.cars.length > 0) {
           activeCarId = state.cars[0].id;
@@ -731,7 +884,7 @@
     }
 
     function renderAll() {
-      const views = ['garage', 'car-dashboard', 'repairs', 'stats', 'more'];
+      const views = ['garage', 'car-dashboard', 'repairs', 'fuel', 'stats', 'more'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.add('hidden');
@@ -747,7 +900,6 @@
       const headerSub = document.getElementById('header-subtitle');
       const car = getActiveCar();
 
-      // Widok PDF / Więcej działa niezależnie od tego, czy jest dodane auto
       if (currentView === 'more') {
         document.getElementById('view-more').classList.remove('hidden');
         document.getElementById('nav-more').classList.replace('text-slate-400', 'text-blue-400');
@@ -775,7 +927,6 @@
         return;
       }
 
-      // Widok konkretnego samochodu
       backBtn.classList.remove('hidden');
       headerTitle.textContent = `${car.brand} ${car.model}`;
       headerSub.textContent = car.plate ? car.plate : (car.year ? `Rocznik ${car.year}` : 'Panel pojazdu');
@@ -789,6 +940,11 @@
         document.getElementById('nav-repairs').classList.replace('text-slate-400', 'text-blue-400');
         document.getElementById('repairs-car-subtitle').textContent = `${car.brand} ${car.model}`;
         renderRepairsList();
+      } else if (currentView === 'fuel') {
+        document.getElementById('view-fuel').classList.remove('hidden');
+        document.getElementById('nav-fuel').classList.replace('text-slate-400', 'text-blue-400');
+        document.getElementById('fuel-car-subtitle').textContent = `${car.brand} ${car.model}`;
+        renderFuelView();
       } else if (currentView === 'stats') {
         document.getElementById('view-stats').classList.remove('hidden');
         document.getElementById('nav-stats').classList.replace('text-slate-400', 'text-blue-400');
@@ -898,12 +1054,10 @@
 
       document.getElementById('dash-car-mileage').textContent = car.mileage ? `${formatNumber(car.mileage)} km` : 'Nie podano';
 
-      // Przegląd i OC
       updateExpiryCard('inspection', car.inspection);
       updateExpiryCard('insurance', car.insurance);
       document.getElementById('policy-number-text').textContent = car.policy ? `Nr: ${car.policy}` : '';
 
-      // Ostatnie 3 naprawy
       const carRepairs = state.repairs
         .filter(r => r.carId === car.id)
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -1053,14 +1207,14 @@
     function deleteActiveCar() {
       const car = getActiveCar();
       if (!car) return;
-      if (!confirm(`Czy na pewno usunąć ${car.brand} ${car.model} wraz z jego historią napraw?`)) return;
+      if (!confirm(`Czy na pewno usunąć ${car.brand} ${car.model} wraz z jego historią napraw i tankowań?`)) return;
       state.cars = state.cars.filter(c => c.id !== car.id);
       state.repairs = state.repairs.filter(r => r.carId !== car.id);
+      state.fuelLogs = state.fuelLogs.filter(f => f.carId !== car.id);
       saveState();
       goToGarage();
     }
 
-    // Szybki przebieg
     function openMileageModal() {
       const car = getActiveCar();
       if (!car) return;
@@ -1247,7 +1401,446 @@
     }
 
     // ==========================================
-    // STATYSTYKI
+    // PALIWO: SKAN PARAGONU (OCR), STATYSTYKI, PDF
+    // ==========================================
+    function openFuelModal(fuelId = null, openCameraImmediately = false) {
+      const car = getActiveCar();
+      if (!car) return;
+      document.getElementById('fuel-form').reset();
+      document.getElementById('fuel-id').value = '';
+      document.getElementById('ocr-status-text').textContent = 'Zrób zdjęcie lub wybierz z galerii';
+      tempFuelReceipt = '';
+      document.getElementById('fuel-receipt-preview-wrap').classList.add('hidden');
+
+      if (fuelId) {
+        const f = state.fuelLogs.find(item => item.id === fuelId);
+        if (f) {
+          document.getElementById('fuel-modal-title').textContent = 'Edytuj tankowanie';
+          document.getElementById('fuel-id').value = f.id;
+          document.getElementById('fuel-date').value = f.date || getTodayISO();
+          document.getElementById('fuel-type').value = f.fuelType || 'Pb95';
+          document.getElementById('fuel-cost').value = f.cost ?? '';
+          document.getElementById('fuel-liters').value = f.liters ?? '';
+          document.getElementById('fuel-price-per-liter').value = f.pricePerLiter ?? '';
+          document.getElementById('fuel-mileage').value = f.mileage ?? '';
+          document.getElementById('fuel-station').value = f.station || '';
+          document.getElementById('fuel-full-tank').checked = f.fullTank !== false;
+          if (f.receipt) {
+            tempFuelReceipt = f.receipt;
+            document.getElementById('fuel-receipt-preview').src = f.receipt;
+            document.getElementById('fuel-receipt-preview-wrap').classList.remove('hidden');
+          }
+        }
+      } else {
+        document.getElementById('fuel-modal-title').textContent = 'Dodaj tankowanie';
+        document.getElementById('fuel-date').value = getTodayISO();
+        if (car.mileage) document.getElementById('fuel-mileage').value = car.mileage;
+        if (car.fuel) {
+          const mapFuel = {
+            'Benzyna': 'Pb95',
+            'Diesel': 'ON (Diesel)',
+            'Benzyna + LPG': 'LPG',
+            'Elektryczny': 'Elektryczny (kWh)'
+          };
+          if (mapFuel[car.fuel]) document.getElementById('fuel-type').value = mapFuel[car.fuel];
+        }
+      }
+
+      document.getElementById('fuel-modal').classList.remove('hidden');
+
+      if (openCameraImmediately) {
+        setTimeout(() => {
+          const camInput = document.getElementById('fuel-camera-input');
+          if (camInput) camInput.click();
+        }, 120);
+      }
+    }
+
+    function closeFuelModal() {
+      document.getElementById('fuel-modal').classList.add('hidden');
+    }
+
+    function clearFuelReceipt() {
+      tempFuelReceipt = '';
+      document.getElementById('fuel-camera-input').value = '';
+      document.getElementById('fuel-file-input').value = '';
+      document.getElementById('fuel-receipt-preview-wrap').classList.add('hidden');
+    }
+
+    function recalcFuelFields(source) {
+      const costEl = document.getElementById('fuel-cost');
+      const litersEl = document.getElementById('fuel-liters');
+      const priceEl = document.getElementById('fuel-price-per-liter');
+
+      const cost = parseFloat(costEl.value);
+      const liters = parseFloat(litersEl.value);
+      const price = parseFloat(priceEl.value);
+
+      if (source === 'cost' || source === 'liters') {
+        if (cost > 0 && liters > 0) {
+          priceEl.value = (cost / liters).toFixed(2);
+        }
+      } else if (source === 'price') {
+        if (cost > 0 && price > 0 && !litersEl.value) {
+          litersEl.value = (cost / price).toFixed(2);
+        } else if (liters > 0 && price > 0 && !costEl.value) {
+          costEl.value = (liters * price).toFixed(2);
+        }
+      }
+    }
+
+    async function scanReceiptImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('ocr-status-text');
+      statusEl.textContent = 'Przygotowanie zdjęcia...';
+
+      const compressed = await compressImage(file, 1400, 0.85);
+      tempFuelReceipt = compressed;
+      document.getElementById('fuel-receipt-preview').src = compressed;
+      document.getElementById('fuel-receipt-preview-wrap').classList.remove('hidden');
+
+      if (!window.Tesseract) {
+        statusEl.textContent = 'Brak modułu OCR — wpisz dane ręcznie';
+        return;
+      }
+
+      try {
+        statusEl.textContent = 'Rozpoznawanie tekstu...';
+        const worker = await Tesseract.createWorker('pol', 1, {
+          logger: (m) => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              statusEl.textContent = `Skanowanie: ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+        const { data } = await worker.recognize(compressed);
+        await worker.terminate();
+
+        const parsed = parseReceiptText(data.text || '');
+        let foundAny = false;
+
+        if (parsed.date) {
+          document.getElementById('fuel-date').value = parsed.date;
+          foundAny = true;
+        }
+        if (parsed.cost > 0) {
+          document.getElementById('fuel-cost').value = parsed.cost.toFixed(2);
+          foundAny = true;
+        }
+        if (parsed.liters > 0) {
+          document.getElementById('fuel-liters').value = parsed.liters.toFixed(2);
+          foundAny = true;
+        }
+        if (parsed.pricePerLiter > 0) {
+          document.getElementById('fuel-price-per-liter').value = parsed.pricePerLiter.toFixed(2);
+          foundAny = true;
+        } else if (parsed.cost > 0 && parsed.liters > 0) {
+          document.getElementById('fuel-price-per-liter').value = (parsed.cost / parsed.liters).toFixed(2);
+        }
+
+        if (parsed.station) {
+          const stationInput = document.getElementById('fuel-station');
+          if (!stationInput.value) stationInput.value = parsed.station;
+          foundAny = true;
+        }
+
+        statusEl.textContent = foundAny
+          ? 'Wpisano rozpoznane dane — sprawdź i zapisz'
+          : 'Nie wykryto liczb — wpisz dane ręcznie';
+      } catch (err) {
+        console.error('OCR error:', err);
+        statusEl.textContent = 'Błąd skanowania — wpisz dane ręcznie';
+      }
+
+      event.target.value = '';
+    }
+
+    function parseReceiptText(rawText) {
+      const text = rawText.replace(/\u00a0/g, ' ');
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = { date: '', cost: 0, liters: 0, pricePerLiter: 0, station: '' };
+
+      // Stacja paliw
+      const stations = ['ORLEN', 'SHELL', 'BP', 'CIRCLE K', 'MOYA', 'AMIC', 'LOTOS', 'AVIA', 'HUZAR', 'WATKEM', 'AUCHAN', 'CARREFOUR'];
+      const upperAll = text.toUpperCase();
+      for (const s of stations) {
+        if (upperAll.includes(s)) {
+          result.station = s.charAt(0) + s.slice(1).toLowerCase();
+          break;
+        }
+      }
+
+      // Data YYYY-MM-DD lub DD.MM.YYYY / DD-MM-YYYY
+      const isoMatch = text.match(/\b(20\d{2})[-/.](0[1-9]|1[0-2])[-/.](0[1-9]|[12]\d|3[01])\b/);
+      if (isoMatch) {
+        result.date = `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      } else {
+        const plMatch = text.match(/\b(0[1-9]|[12]\d|3[01])[-/.](0[1-9]|1[0-2])[-/.](20\d{2})\b/);
+        if (plMatch) {
+          result.date = `${plMatch[3]}-${plMatch[2]}-${plMatch[1]}`;
+        }
+      }
+
+      const toNum = (str) => parseFloat(str.replace(/\s+/g, '').replace(',', '.'));
+
+      // Litry (np. 42,50 L / 42.50l)
+      const litersMatch = text.match(/(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:l|litr(?:y|ów)?)\b/i);
+      if (litersMatch) {
+        const val = toNum(litersMatch[1]);
+        if (val > 0 && val < 500) result.liters = val;
+      }
+
+      // Cena za litr (np. 6,29 zł/l lub 6.29/L)
+      const priceMatch = text.match(/(\d{1,2}[.,]\d{2,3})\s*(?:zł\s*\/\s*l|\/\s*l|pln\s*\/\s*l)/i);
+      if (priceMatch) {
+        const val = toNum(priceMatch[1]);
+        if (val > 1 && val < 20) result.pricePerLiter = val;
+      }
+
+      // Kwota całkowita (szukamy linii z SUMA / RAZEM / DO ZAPŁATY / PLN)
+      const totalLine = [...lines].reverse().find(l => /(suma|razem|do zapłaty|zapłacono|pln)/i.test(l));
+      if (totalLine) {
+        const nums = [...totalLine.matchAll(/(\d{1,4}(?:\s?\d{3})*[.,]\d{2})/g)].map(m => toNum(m[1]));
+        if (nums.length > 0) {
+          result.cost = Math.max(...nums);
+        }
+      }
+
+      // Awaryjnie największa kwota na paragonie
+      if (!result.cost) {
+        const allNums = [...text.matchAll(/\b(\d{1,4}[.,]\d{2})\b/g)].map(m => toNum(m[1])).filter(n => n > 5 && n < 5000);
+        if (allNums.length > 0) {
+          result.cost = Math.max(...allNums);
+        }
+      }
+
+      return result;
+    }
+
+    function saveFuel(event) {
+      event.preventDefault();
+      const car = getActiveCar();
+      if (!car) return;
+
+      const id = document.getElementById('fuel-id').value;
+      const costVal = parseFloat(document.getElementById('fuel-cost').value) || 0;
+      const litersVal = parseFloat(document.getElementById('fuel-liters').value) || 0;
+      const priceInput = parseFloat(document.getElementById('fuel-price-per-liter').value);
+      const priceVal = priceInput > 0 ? priceInput : (litersVal > 0 ? costVal / litersVal : 0);
+      const mileageVal = document.getElementById('fuel-mileage').value !== '' ? Number(document.getElementById('fuel-mileage').value) : '';
+
+      const fuelObj = {
+        id: id || 'fuel_' + Date.now(),
+        carId: car.id,
+        date: document.getElementById('fuel-date').value,
+        fuelType: document.getElementById('fuel-type').value,
+        cost: costVal,
+        liters: litersVal,
+        pricePerLiter: priceVal,
+        mileage: mileageVal,
+        station: document.getElementById('fuel-station').value.trim(),
+        fullTank: document.getElementById('fuel-full-tank').checked,
+        receipt: tempFuelReceipt
+      };
+
+      if (id) {
+        const idx = state.fuelLogs.findIndex(f => f.id === id);
+        if (idx !== -1) state.fuelLogs[idx] = fuelObj;
+      } else {
+        state.fuelLogs.push(fuelObj);
+      }
+
+      if (document.getElementById('fuel-update-car-mileage').checked && mileageVal !== '') {
+        if (!car.mileage || Number(mileageVal) > Number(car.mileage)) {
+          car.mileage = Number(mileageVal);
+        }
+      }
+
+      saveState();
+      closeFuelModal();
+      renderAll();
+    }
+
+    function deleteFuel(fuelId) {
+      if (!confirm('Usunąć ten wpis tankowania?')) return;
+      state.fuelLogs = state.fuelLogs.filter(f => f.id !== fuelId);
+      saveState();
+      renderAll();
+    }
+
+    function computeFuelStats(logs) {
+      const sorted = [...logs].sort((a, b) => (a.date || '').localeCompare(b.date || '') || ((a.mileage || 0) - (b.mileage || 0)));
+      const totalCost = sorted.reduce((s, f) => s + (Number(f.cost) || 0), 0);
+      const totalLiters = sorted.reduce((s, f) => s + (Number(f.liters) || 0), 0);
+      const avgPrice = totalLiters > 0 ? totalCost / totalLiters : 0;
+
+      // Średnie spalanie między kolejnymi pełnymi tankowaniami z podanym przebiegiem
+      const fullWithMileage = sorted.filter(f => f.fullTank !== false && Number(f.mileage) > 0 && Number(f.liters) > 0);
+      let consSum = 0;
+      let consCount = 0;
+      for (let i = 1; i < fullWithMileage.length; i++) {
+        const prev = fullWithMileage[i - 1];
+        const curr = fullWithMileage[i];
+        const dist = Number(curr.mileage) - Number(prev.mileage);
+        if (dist > 0) {
+          consSum += (Number(curr.liters) / dist) * 100;
+          consCount++;
+        }
+      }
+      const avgConsumption = consCount > 0 ? consSum / consCount : null;
+
+      return { totalCost, totalLiters, avgPrice, avgConsumption };
+    }
+
+    function renderFuelView() {
+      const car = getActiveCar();
+      if (!car) return;
+
+      const logs = state.fuelLogs
+        .filter(f => f.carId === car.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const stats = computeFuelStats(logs);
+      document.getElementById('fuel-stat-cost').textContent = `${formatNumber(Math.round(stats.totalCost * 100) / 100)} zł`;
+      document.getElementById('fuel-stat-liters').textContent = `${stats.totalLiters.toFixed(2).replace('.', ',')} L`;
+      document.getElementById('fuel-stat-avg-price').textContent = stats.avgPrice > 0 ? `${stats.avgPrice.toFixed(2).replace('.', ',')} zł/L` : '0,00 zł/L';
+      document.getElementById('fuel-stat-avg-cons').textContent = stats.avgConsumption !== null ? `${stats.avgConsumption.toFixed(1).replace('.', ',')} L/100km` : '—';
+
+      const listEl = document.getElementById('fuel-logs-list');
+      if (logs.length === 0) {
+        listEl.innerHTML = `<div class="glass-card p-6 text-center text-xs text-slate-400">Brak zapisanych tankowań. Zeskanuj paragon lub dodaj tankowanie ręcznie.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = logs.map(f => {
+        const priceDisplay = f.pricePerLiter ? `${Number(f.pricePerLiter).toFixed(2).replace('.', ',')} zł/L` : '';
+        return `
+          <div class="glass-card p-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">${escapeHtml(f.fuelType || 'Paliwo')}</span>
+                  ${f.station ? `<span class="text-xs font-bold text-white">${escapeHtml(f.station)}</span>` : ''}
+                </div>
+                <p class="text-xs text-slate-300 mt-1.5">
+                  <strong>${Number(f.liters || 0).toFixed(2).replace('.', ',')} L</strong>
+                  ${priceDisplay ? `• ${priceDisplay}` : ''}
+                  ${f.mileage ? `• ${formatNumber(f.mileage)} km` : ''}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-bold text-sm text-white block">${Number(f.cost || 0).toFixed(2).replace('.', ',')} zł</span>
+                <span class="text-[11px] text-slate-400">${formatDatePL(f.date)}</span>
+              </div>
+            </div>
+
+            ${f.receipt ? `
+              <div class="mt-2">
+                <img src="${f.receipt}" onclick="openPhotoViewer('${f.receipt}')" class="w-14 h-14 object-cover rounded-lg border border-slate-700 cursor-pointer" />
+              </div>
+            ` : ''}
+
+            <div class="flex justify-end gap-3 mt-2.5 pt-2 border-t border-slate-800 text-xs">
+              <button onclick="openFuelModal('${f.id}')" class="text-blue-400 font-medium">Edytuj</button>
+              <button onclick="deleteFuel('${f.id}')" class="text-rose-400 font-medium">Usuń</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function exportFuelPdf() {
+      const car = getActiveCar();
+      if (!car) return;
+
+      const logs = state.fuelLogs
+        .filter(f => f.carId === car.id)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const stats = computeFuelStats(logs);
+
+      const pdfContent = document.getElementById('pdf-content');
+      pdfContent.innerHTML = `
+        <div style="border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #2563eb; font-weight: bold;">Fura — Raport Tankowań</div>
+            <div style="font-size: 20px; font-weight: bold; color: #0f172a; margin-top: 2px;">${escapeHtml(car.brand)} ${escapeHtml(car.model)} ${car.plate ? '(' + escapeHtml(car.plate) + ')' : ''}</div>
+          </div>
+          <div style="text-align: right; font-size: 10px; color: #475569;">
+            Data wygenerowania:<br/><strong>${formatDatePL(getTodayISO())}</strong>
+          </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px;">
+          <tr>
+            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Suma wydatków:</strong><br/><strong>${stats.totalCost.toFixed(2).replace('.', ',')} zł</strong></td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Łącznie paliwa:</strong><br/><strong>${stats.totalLiters.toFixed(2).replace('.', ',')} L</strong></td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Śr. cena / litr:</strong><br/><strong>${stats.avgPrice > 0 ? stats.avgPrice.toFixed(2).replace('.', ',') + ' zł/L' : '—'}</strong></td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Śr. spalanie:</strong><br/><strong>${stats.avgConsumption !== null ? stats.avgConsumption.toFixed(1).replace('.', ',') + ' L/100km' : '—'}</strong></td>
+          </tr>
+        </table>
+
+        <div style="font-size: 13px; font-weight: bold; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">
+          Historia tankowań (${logs.length})
+        </div>
+
+        ${logs.length === 0
+          ? `<p style="color: #64748b; font-size: 11px;">Brak zapisanych tankowań dla tego pojazdu.</p>`
+          : `<table style="width: 100%; border-collapse: collapse; font-size: 10px;">
+              <thead>
+                <tr style="background: #f1f5f9;">
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">Data</th>
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: left;">Paliwo / Stacja</th>
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: right;">Przebieg</th>
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: right;">Litry</th>
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: right;">Cena/L</th>
+                  <th style="border: 1px solid #cbd5e1; padding: 6px; text-align: right;">Kwota</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${logs.map(f => `
+                  <tr style="page-break-inside: avoid; break-inside: avoid;">
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px;">${formatDatePL(f.date)}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px;">${escapeHtml(f.fuelType || '')}${f.station ? ' — ' + escapeHtml(f.station) : ''}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: right;">${f.mileage ? formatNumber(f.mileage) + ' km' : '—'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: right;">${Number(f.liters || 0).toFixed(2).replace('.', ',')} L</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: right;">${f.pricePerLiter ? Number(f.pricePerLiter).toFixed(2).replace('.', ',') + ' zł' : '—'}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 5px 6px; text-align: right; font-weight: bold;">${Number(f.cost || 0).toFixed(2).replace('.', ',')} zł</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>`
+        }
+      `;
+
+      const opt = {
+        margin: [10, 10, 16, 10],
+        filename: `Fura_Paliwo_${car.brand}_${car.model}_${getTodayISO()}.pdf`.replace(/\s+/g, '_'),
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true, width: 718, windowWidth: 718 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      const worker = html2pdf().set(opt).from(pdfContent).toPdf();
+      const pdf = await worker.get('pdf');
+      const totalPages = pdf.internal.getNumberOfPages();
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(`Strona ${i}`, pageWidth / 2, pageHeight - 7, { align: 'center' });
+      }
+
+      await worker.save();
+    }
+
+    // ==========================================
+    // STATYSTYKI NAPRAW
     // ==========================================
     function renderStats() {
       const car = getActiveCar();
@@ -1393,20 +1986,11 @@
         `;
 
         const opt = {
-          margin: [10, 10, 16, 10], // góra, prawo, dół (miejsce na "Strona X"), lewo w mm
+          margin: [10, 10, 16, 10],
           filename: `Fura_Raport_${car.brand}_${car.model}_${getTodayISO()}.pdf`.replace(/\s+/g, '_'),
           image: { type: 'jpeg', quality: 0.92 },
-          html2canvas: {
-            scale: 2,
-            useCORS: true,
-            width: 718,
-            windowWidth: 718
-          },
-          jsPDF: {
-            unit: 'mm',
-            format: 'a4',
-            orientation: 'portrait'
-          },
+          html2canvas: { scale: 2, useCORS: true, width: 718, windowWidth: 718 },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
           pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
         };
 
@@ -1458,14 +2042,16 @@
             alert('Nieprawidłowy format pliku kopii zapasowej.');
             return;
           }
-          const hasExisting = state.cars.length > 0 || state.repairs.length > 0;
+          const hasExisting = state.cars.length > 0 || state.repairs.length > 0 || (Array.isArray(state.fuelLogs) && state.fuelLogs.length > 0);
+          const fuelCount = Array.isArray(parsed.fuelLogs) ? parsed.fuelLogs.length : 0;
           const confirmMsg = hasExisting
-            ? `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw)? Obecne dane zostaną zastąpione.`
-            : `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw)?`;
+            ? `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw, ${fuelCount} tankowań)? Obecne dane zostaną zastąpione.`
+            : `Wczytać kopię zapasową (${parsed.cars.length} aut, ${parsed.repairs.length} napraw, ${fuelCount} tankowań)?`;
 
           if (!confirm(confirmMsg)) return;
           state.cars = parsed.cars;
           state.repairs = parsed.repairs;
+          state.fuelLogs = Array.isArray(parsed.fuelLogs) ? parsed.fuelLogs : [];
           saveState();
           goToGarage();
           alert('Kopia zapasowa została przywrócona.');
