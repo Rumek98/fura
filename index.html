@@ -57,12 +57,11 @@
     input, select, textarea {
       color-scheme: dark;
     }
-    /* Ukryty szablon PDF A4 */
     #pdf-render-wrapper {
       position: fixed;
       left: -10000px;
       top: 0;
-      width: 718px; /* ~190mm przy 96 DPI (A4 210mm - 2x10mm marginesu) */
+      width: 718px;
       background: #ffffff;
       color: #0f172a;
       z-index: -1;
@@ -79,8 +78,11 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 11l1.5-4.5A2 2 0 0110.4 5h3.2a2 2 0 011.9 1.5L17 11M5 11h14a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H7v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H4a1 1 0 01-1-1v-4a1 1 0 011-1z"/>
+          <!-- Ikona samochodu w nagłówku -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"/>
+            <circle cx="7.5" cy="14.5" r="1.5"/>
+            <circle cx="16.5" cy="14.5" r="1.5"/>
           </svg>
         </div>
         <div>
@@ -99,13 +101,34 @@
   <!-- GŁÓWNA ZAWARTOŚĆ -->
   <main class="max-w-xl mx-auto px-4 pt-4 pb-8">
 
+    <!-- COMIESIĘCZNE PRZYPOMNIENIE O KOPII ZAPASOWEJ -->
+    <div id="monthly-backup-banner" class="hidden glass-card border-amber-500/40 bg-slate-800/95 p-4 mb-4 space-y-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div class="text-sm text-white font-semibold leading-snug">
+          Stworzyć kopię zapasową i wysłać na maila?
+        </div>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="confirmMonthlyBackupYes()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition">
+          Tak
+        </button>
+        <button onclick="dismissMonthlyBackupNo()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold py-2.5 px-4 rounded-xl text-xs transition">
+          Nie
+        </button>
+      </div>
+    </div>
+
     <!-- WIDOK 1: GARAŻ (KARTY SAMOCHODÓW) -->
     <section id="view-garage" class="space-y-4">
-      <!-- Pusty garaż -->
       <div id="empty-garage-box" class="hidden flex flex-col items-center justify-center text-center py-16 px-6 glass-card mt-6">
         <div class="w-20 h-20 rounded-3xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center mb-5 text-blue-400">
-          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 11l1.5-4.5A2 2 0 0110.4 5h3.2a2 2 0 011.9 1.5L17 11M5 11h14a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H7v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H4a1 1 0 01-1-1v-4a1 1 0 011-1z"/>
+          <svg class="w-11 h-11" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"/>
+            <circle cx="7.5" cy="14.5" r="1.5"/>
+            <circle cx="16.5" cy="14.5" r="1.5"/>
           </svg>
         </div>
         <h2 class="text-xl font-bold text-white mb-2">Twój garaż jest pusty</h2>
@@ -116,13 +139,11 @@
         </button>
       </div>
 
-      <!-- Lista kart samochodów -->
       <div id="garage-cards-list" class="space-y-3"></div>
     </section>
 
     <!-- WIDOK 2: PANEL WYBRANEGO SAMOCHODU -->
     <section id="view-car-dashboard" class="hidden space-y-4">
-      <!-- Karta główna pojazdu -->
       <div class="glass-card overflow-hidden">
         <div id="car-hero-photo-wrap" class="hidden relative h-44 w-full bg-slate-800">
           <img id="car-hero-photo" src="" alt="Zdjęcie auta" class="w-full h-full object-cover" />
@@ -152,13 +173,11 @@
             </div>
           </div>
 
-          <!-- VIN -->
           <div id="dash-vin-row" class="hidden mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs">
             <span class="text-slate-400">VIN: <strong id="dash-car-vin" class="font-mono text-slate-200"></strong></span>
             <button onclick="copyVin()" class="text-blue-400 hover:text-blue-300 font-medium">Kopiuj VIN</button>
           </div>
 
-          <!-- Przebieg -->
           <div class="mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between">
             <div>
               <span class="text-xs text-slate-400 block">Aktualny przebieg</span>
@@ -173,7 +192,6 @@
 
       <!-- Przegląd i OC/AC -->
       <div class="grid grid-cols-2 gap-3">
-        <!-- Przegląd techniczny -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -187,7 +205,6 @@
           </button>
         </div>
 
-        <!-- Ubezpieczenie OC/AC -->
         <div class="glass-card p-3.5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -203,13 +220,20 @@
         </div>
       </div>
 
-      <!-- Przycisk dodania naprawy -->
-      <button onclick="openRepairModal()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        <span>Dodaj naprawę / serwis</span>
-      </button>
+      <!-- Przyciski szybkich akcji: Dodaj tankowanie nad Dodaj naprawę / serwis -->
+      <div class="space-y-2.5">
+        <button onclick="openFuelModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Dodaj tankowanie</span>
+        </button>
 
-      <!-- Ostatnie naprawy na panelu głównym auta -->
+        <button onclick="openRepairModal()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Dodaj naprawę / serwis</span>
+        </button>
+      </div>
+
+      <!-- Ostatnie naprawy -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-slate-200">Ostatnie wpisy serwisowe</h3>
@@ -237,7 +261,7 @@
       <div id="all-repairs-list" class="space-y-3"></div>
     </section>
 
-    <!-- WIDOK 4: PALIWO (SKAN PARAGONU, STATYSTYKI, PDF) -->
+    <!-- WIDOK 4: PALIWO -->
     <section id="view-fuel" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -255,7 +279,7 @@
         </div>
       </div>
 
-      <!-- Kafelki statystyk tankowania -->
+      <!-- Kafelki statystyk łącznych tankowania -->
       <div class="grid grid-cols-2 gap-3">
         <div class="glass-card p-3.5">
           <span class="text-xs text-slate-400 block">Wydane na paliwo</span>
@@ -266,12 +290,34 @@
           <span id="fuel-stat-liters" class="text-lg font-bold text-blue-400 mt-1 block">0,00 L</span>
         </div>
         <div class="glass-card p-3.5">
-          <span class="text-xs text-slate-400 block">Śr. cena / litr</span>
-          <span id="fuel-stat-avg-price" class="text-base font-bold text-emerald-400 mt-1 block">0,00 zł/L</span>
+          <span class="text-xs text-slate-400 block">Śr. cena / litr (wg paliwa)</span>
+          <div id="fuel-stat-avg-price" class="text-sm font-bold text-emerald-400 mt-1 space-y-0.5">0,00 zł/L</div>
         </div>
         <div class="glass-card p-3.5">
           <span class="text-xs text-slate-400 block">Śr. spalanie</span>
           <span id="fuel-stat-avg-cons" class="text-base font-bold text-amber-300 mt-1 block">—</span>
+        </div>
+      </div>
+
+      <!-- Statystyki miesięczne: W bieżącym miesiącu: -->
+      <div class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">W bieżącym miesiącu:</h3>
+          <span id="fuel-month-label" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-slate-400 block text-[11px]">Wydatki</span>
+            <span id="fuel-month-cost" class="font-bold text-white text-sm mt-0.5 block">0 zł</span>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-slate-400 block text-[11px]">Litry</span>
+            <span id="fuel-month-liters" class="font-bold text-blue-400 text-sm mt-0.5 block">0,00 L</span>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-slate-400 block text-[11px]">Śr. cena / L</span>
+            <div id="fuel-month-avg-price" class="font-bold text-emerald-400 text-[11px] mt-0.5 space-y-0.5">—</div>
+          </div>
         </div>
       </div>
 
@@ -285,7 +331,7 @@
       <div id="fuel-logs-list" class="space-y-2.5"></div>
     </section>
 
-    <!-- WIDOK 5: STATYSTYKI -->
+    <!-- WIDOK 5: STATYSTYKI / KOSZTY -->
     <section id="view-stats" class="hidden space-y-4">
       <div>
         <h2 class="text-lg font-bold text-white">Koszty i statystyki</h2>
@@ -297,10 +343,10 @@
           <span class="text-xs text-slate-400 block">Suma wydatków</span>
           <span id="stat-total-cost" class="text-xl font-bold text-white mt-1 block">0 zł</span>
         </div>
-        <div class="glass-card p-4">
+        <button onclick="switchTab('repairs')" class="glass-card p-4 text-left hover:border-blue-500/50 active:scale-98 transition">
           <span class="text-xs text-slate-400 block">Liczba napraw</span>
           <span id="stat-repairs-count" class="text-xl font-bold text-blue-400 mt-1 block">0</span>
-        </div>
+        </button>
         <div class="glass-card p-4 col-span-2">
           <span class="text-xs text-slate-400 block">Średni koszt wpisu serwisowego</span>
           <span id="stat-avg-cost" class="text-lg font-bold text-emerald-400 mt-1 block">0 zł</span>
@@ -317,7 +363,6 @@
     <section id="view-more" class="hidden space-y-4">
       <h2 class="text-lg font-bold text-white">Raport PDF i narzędzia</h2>
 
-      <!-- Generator PDF A4 -->
       <div class="glass-card p-4 space-y-3">
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
@@ -333,7 +378,6 @@
         </button>
       </div>
 
-      <!-- Telefon Assistance -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Pomoc drogowa — Telefon Assistance</h3>
         <div id="assistance-box" class="flex items-center justify-between bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
@@ -347,7 +391,6 @@
         </div>
       </div>
 
-      <!-- Instalacja na telefonie -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Instalacja aplikacji na telefonie</h3>
         <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition">
@@ -359,7 +402,6 @@
         </div>
       </div>
 
-      <!-- Kopia zapasowa JSON -->
       <div class="glass-card p-4 space-y-3">
         <h3 class="font-bold text-white text-sm">Kopia zapasowa danych (JSON)</h3>
         <p class="text-xs text-slate-400">Dane zapisują się lokalnie w pamięci Twojego urządzenia. Możesz wyeksportować plik kopii, aby przenieść dane na inny telefon, lub wgrać zapisaną wcześniej kopię.</p>
@@ -372,6 +414,10 @@
             <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
           </label>
         </div>
+      </div>
+
+      <div class="pt-4 text-center">
+        <span class="text-[10px] text-slate-600">Autor: Rumek</span>
       </div>
     </section>
 
@@ -386,7 +432,11 @@
       </button>
 
       <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"/>
+          <circle cx="7.5" cy="14.5" r="1.5"/>
+          <circle cx="16.5" cy="14.5" r="1.5"/>
+        </svg>
         <span class="text-[10px] font-semibold">Auto</span>
       </button>
 
@@ -420,7 +470,6 @@
         <button onclick="closeFuelModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <!-- Skanowanie paragonu aparatem -->
       <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3.5 mb-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-emerald-400">Skaner paragonu (OCR)</span>
@@ -455,10 +504,10 @@
           <div>
             <label class="block text-xs text-slate-400 mb-1">Rodzaj paliwa</label>
             <select id="fuel-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+              <option value="LPG">LPG</option>
               <option value="Pb95">Pb95</option>
               <option value="Pb98">Pb98</option>
               <option value="ON (Diesel)">ON (Diesel)</option>
-              <option value="LPG">LPG</option>
               <option value="Elektryczny (kWh)">Elektryczny (kWh)</option>
             </select>
           </div>
@@ -467,26 +516,26 @@
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Kwota (zł) *</label>
-            <input id="fuel-cost" type="number" step="0.01" min="0" required oninput="recalcFuelFields('cost')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="fuel-cost" type="number" step="0.01" min="0" required oninput="recalcFuelFields('cost')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Litry (L) *</label>
-            <input id="fuel-liters" type="number" step="0.001" min="0" required oninput="recalcFuelFields('liters')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="fuel-liters" type="number" step="0.001" min="0" required oninput="recalcFuelFields('liters')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Cena / L (zł)</label>
-            <input id="fuel-price-per-liter" type="number" step="0.001" min="0" oninput="recalcFuelFields('price')" placeholder="0.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="fuel-price-per-liter" type="number" step="0.001" min="0" oninput="recalcFuelFields('price')" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Przebieg (km)</label>
-            <input id="fuel-mileage" type="number" min="0" placeholder="np. 186500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="fuel-mileage" type="number" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Stacja / uwagi</label>
-            <input id="fuel-station" type="text" placeholder="np. Orlen" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="fuel-station" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
@@ -511,9 +560,22 @@
   <!-- MODAL: DODAJ / EDYTUJ SAMOCHÓD -->
   <div id="car-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-4">
     <div class="max-w-lg mx-auto glass-card p-5 my-4">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-3">
         <h3 id="car-modal-title" class="text-lg font-bold text-white">Dodaj samochód</h3>
         <button onclick="closeCarModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Mały przycisk "Dodaj zdjęcie samochodu" na samej górze -->
+      <div class="mb-4 flex items-center gap-3 flex-wrap">
+        <label class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-blue-400 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Dodaj zdjęcie samochodu</span>
+          <input id="car-photo-input" type="file" accept="image/*" onchange="handleCarPhotoUpload(event)" class="hidden" />
+        </label>
+        <div id="car-photo-preview-wrap" class="hidden relative inline-block">
+          <img id="car-photo-preview" src="" class="h-12 w-20 object-cover rounded-lg border border-slate-700" />
+          <button type="button" onclick="clearCarPhoto()" class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white w-5 h-5 rounded-full text-[10px] font-bold">✕</button>
+        </div>
       </div>
 
       <form id="car-form" onsubmit="saveCar(event)" class="space-y-3.5">
@@ -522,22 +584,22 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-300 mb-1">Marka *</label>
-            <input id="car-brand" type="text" required placeholder="np. Audi" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-brand" type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-300 mb-1">Model *</label>
-            <input id="car-model" type="text" required placeholder="np. A4 B8" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-model" type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Rok produkcji</label>
-            <input id="car-year" type="number" placeholder="np. 2016" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-year" type="number" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Nr rejestracyjny</label>
-            <input id="car-plate" type="text" placeholder="np. WA 12345" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase" />
+            <input id="car-plate" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase" />
           </div>
         </div>
 
@@ -546,27 +608,27 @@
             <label class="block text-xs text-slate-400 mb-1">Rodzaj paliwa</label>
             <select id="car-fuel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
               <option value="">Wybierz...</option>
+              <option value="Benzyna + LPG">Benzyna + LPG</option>
               <option value="Benzyna">Benzyna</option>
               <option value="Diesel">Diesel</option>
-              <option value="Benzyna + LPG">Benzyna + LPG</option>
               <option value="Hybryda">Hybryda</option>
               <option value="Elektryczny">Elektryczny</option>
             </select>
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Silnik / Moc</label>
-            <input id="car-engine" type="text" placeholder="np. 2.0 TDI 150 KM" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-engine" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Aktualny przebieg (km)</label>
-            <input id="car-mileage" type="number" min="0" placeholder="np. 185000" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-mileage" type="number" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Numer VIN</label>
-            <input id="car-vin" type="text" maxlength="17" placeholder="17 znaków" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase font-mono" />
+            <input id="car-vin" type="text" maxlength="17" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white uppercase font-mono" />
           </div>
         </div>
 
@@ -584,20 +646,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Numer polisy OC/AC</label>
-            <input id="car-policy" type="text" placeholder="np. POL/2026/9981" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="car-policy" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Telefon Assistance</label>
-            <input id="car-assistance" type="tel" placeholder="np. +48 22 123 45 67" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Zdjęcie samochodu (opcjonalnie)</label>
-          <input id="car-photo-input" type="file" accept="image/*" onchange="handleCarPhotoUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-blue-400 file:font-semibold" />
-          <div id="car-photo-preview-wrap" class="hidden mt-2 relative inline-block">
-            <img id="car-photo-preview" src="" class="h-24 w-36 object-cover rounded-xl border border-slate-700" />
-            <button type="button" onclick="clearCarPhoto()" class="absolute -top-2 -right-2 bg-rose-600 text-white w-6 h-6 rounded-full text-xs font-bold">✕</button>
+            <input id="car-assistance" type="tel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
@@ -640,7 +693,7 @@
 
         <div>
           <label class="block text-xs text-slate-300 mb-1">Co zostało zrobione? *</label>
-          <input id="repair-title" type="text" required placeholder="np. Wymiana oleju i filtrów, klocki przód" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          <input id="repair-title" type="text" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -668,11 +721,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Przebieg przy naprawie (km)</label>
-            <input id="repair-mileage" type="number" min="0" placeholder="np. 186200" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="repair-mileage" type="number" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Koszt całkowity (zł)</label>
-            <input id="repair-cost" type="number" step="0.01" min="0" placeholder="np. 650" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+            <input id="repair-cost" type="number" step="0.01" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
 
@@ -683,16 +736,16 @@
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Warsztat / miejsce wykonania</label>
-          <input id="repair-workshop" type="text" placeholder="np. Auto-Serwis Kowalski" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
+          <input id="repair-workshop" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white" />
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Dodatkowe uwagi / użyte części</label>
-          <textarea id="repair-notes" rows="2" placeholder="np. Olej Motul 5W30, filtr Mann..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+          <textarea id="repair-notes" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Zdjęcia paragonu, faktury lub usterki (możesz dodać kilka)</label>
+          <label class="block text-xs text-slate-400 mb-1">Zdjęcia paragonu, faktury lub usterki</label>
           <input id="repair-photos-input" type="file" accept="image/*" multiple onchange="handleRepairPhotosUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-800 file:text-blue-400 file:font-semibold" />
           <div id="repair-photos-preview" class="flex flex-wrap gap-2 mt-2"></div>
         </div>
@@ -780,7 +833,10 @@
     // ==========================================
     // STAN APLIKACJI I LOCALSTORAGE
     // ==========================================
-    const STORAGE_KEY = 'fura_app_data_v2';
+    const STORAGE_KEY = 'fura_app_data_v4';
+    const BACKUP_META_KEY = 'fura_backup_reminder_v1';
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
     let state = {
       cars: [],
       repairs: [],
@@ -791,6 +847,7 @@
     let tempCarPhoto = '';
     let tempRepairPhotos = [];
     let tempFuelReceipt = '';
+    let backupReminderDismissedThisSession = false;
 
     function loadState() {
       try {
@@ -814,6 +871,56 @@
       }
     }
 
+    // ==========================================
+    // COMIESIĘCZNE PRZYPOMNIENIE O KOPII ZAPASOWEJ
+    // ==========================================
+    function getBackupMeta() {
+      try {
+        const raw = localStorage.getItem(BACKUP_META_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const initial = { anchorDate: Date.now() };
+      try {
+        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(initial));
+      } catch (e) {}
+      return initial;
+    }
+
+    function updateMonthlyBackupBanner() {
+      const banner = document.getElementById('monthly-backup-banner');
+      if (!banner) return;
+      const hasData = state.cars.length > 0 || state.repairs.length > 0 || state.fuelLogs.length > 0;
+      const meta = getBackupMeta();
+      const elapsed = Date.now() - (meta.anchorDate || Date.now());
+
+      if (!backupReminderDismissedThisSession && hasData && elapsed >= THIRTY_DAYS_MS) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function confirmMonthlyBackupYes() {
+      const filename = exportBackupJsonFile();
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ anchorDate: Date.now() }));
+      backupReminderDismissedThisSession = true;
+      updateMonthlyBackupBanner();
+
+      const subject = encodeURIComponent(`Fura — kopia zapasowa (${getTodayISO()})`);
+      const body = encodeURIComponent(
+        `Kopia zapasowa aplikacji Fura z dnia ${formatDatePL(getTodayISO())}.\n` +
+        `Pobrany plik kopii: ${filename}\n` +
+        `Dołącz pobrany plik jako załącznik i wyślij wiadomość na swój adres e-mail.`
+      );
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function dismissMonthlyBackupNo() {
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ anchorDate: Date.now() }));
+      backupReminderDismissedThisSession = true;
+      updateMonthlyBackupBanner();
+    }
+
     function getActiveCar() {
       return state.cars.find(c => c.id === activeCarId) || null;
     }
@@ -822,6 +929,10 @@
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
       return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function getCurrentYearMonth() {
+      return getTodayISO().slice(0, 7);
     }
 
     function formatDatePL(iso) {
@@ -884,6 +995,8 @@
     }
 
     function renderAll() {
+      updateMonthlyBackupBanner();
+
       const views = ['garage', 'car-dashboard', 'repairs', 'fuel', 'stats', 'more'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -954,7 +1067,7 @@
     }
 
     // ==========================================
-    // RENDEROWANIE GARAŻU (KARTY SAMOCHODÓW)
+    // RENDEROWANIE GARAŻU
     // ==========================================
     function renderGarage() {
       const emptyBox = document.getElementById('empty-garage-box');
@@ -984,7 +1097,11 @@
             ${car.photo
               ? `<img src="${car.photo}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-700" />`
               : `<div class="w-16 h-16 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-blue-400 shrink-0">
-                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17h8M7 11l1.5-4.5A2 2 0 0110.4 5h3.2a2 2 0 011.9 1.5L17 11M5 11h14a1 1 0 011 1v4a1 1 0 01-1 1h-1v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H7v1.5a.5.5 0 01-.5.5h-1a.5.5 0 01-.5-.5V17H4a1 1 0 01-1-1v-4a1 1 0 011-1z"/></svg>
+                  <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"/>
+                    <circle cx="7.5" cy="14.5" r="1.5"/>
+                    <circle cx="16.5" cy="14.5" r="1.5"/>
+                  </svg>
                 </div>`
             }
             <div class="flex-1 min-w-0">
@@ -1401,7 +1518,7 @@
     }
 
     // ==========================================
-    // PALIWO: SKAN PARAGONU (OCR), STATYSTYKI, PDF
+    // PALIWO: POPRAWIONY OCR, STATYSTYKI, PDF
     // ==========================================
     function openFuelModal(fuelId = null, openCameraImmediately = false) {
       const car = getActiveCar();
@@ -1418,7 +1535,7 @@
           document.getElementById('fuel-modal-title').textContent = 'Edytuj tankowanie';
           document.getElementById('fuel-id').value = f.id;
           document.getElementById('fuel-date').value = f.date || getTodayISO();
-          document.getElementById('fuel-type').value = f.fuelType || 'Pb95';
+          document.getElementById('fuel-type').value = f.fuelType || 'LPG';
           document.getElementById('fuel-cost').value = f.cost ?? '';
           document.getElementById('fuel-liters').value = f.liters ?? '';
           document.getElementById('fuel-price-per-liter').value = f.pricePerLiter ?? '';
@@ -1435,14 +1552,14 @@
         document.getElementById('fuel-modal-title').textContent = 'Dodaj tankowanie';
         document.getElementById('fuel-date').value = getTodayISO();
         if (car.mileage) document.getElementById('fuel-mileage').value = car.mileage;
-        if (car.fuel) {
-          const mapFuel = {
-            'Benzyna': 'Pb95',
-            'Diesel': 'ON (Diesel)',
-            'Benzyna + LPG': 'LPG',
-            'Elektryczny': 'Elektryczny (kWh)'
-          };
-          if (mapFuel[car.fuel]) document.getElementById('fuel-type').value = mapFuel[car.fuel];
+        if (car.fuel === 'Benzyna') {
+          document.getElementById('fuel-type').value = 'Pb95';
+        } else if (car.fuel === 'Diesel') {
+          document.getElementById('fuel-type').value = 'ON (Diesel)';
+        } else if (car.fuel === 'Elektryczny') {
+          document.getElementById('fuel-type').value = 'Elektryczny (kWh)';
+        } else {
+          document.getElementById('fuel-type').value = 'LPG';
         }
       }
 
@@ -1489,6 +1606,42 @@
       }
     }
 
+    function enhanceImageForOcr(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1600;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.45 + 128));
+              const val = boosted > 165 ? 255 : (boosted < 85 ? 0 : boosted);
+              d[i] = d[i + 1] = d[i + 2] = val;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(canvas.toDataURL('image/jpeg', 0.9));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function scanReceiptImage(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1496,9 +1649,9 @@
       const statusEl = document.getElementById('ocr-status-text');
       statusEl.textContent = 'Przygotowanie zdjęcia...';
 
-      const compressed = await compressImage(file, 1400, 0.85);
-      tempFuelReceipt = compressed;
-      document.getElementById('fuel-receipt-preview').src = compressed;
+      const displayImg = await compressImage(file, 1400, 0.85);
+      tempFuelReceipt = displayImg;
+      document.getElementById('fuel-receipt-preview').src = displayImg;
       document.getElementById('fuel-receipt-preview-wrap').classList.remove('hidden');
 
       if (!window.Tesseract) {
@@ -1507,6 +1660,9 @@
       }
 
       try {
+        statusEl.textContent = 'Poprawianie ostrości do OCR...';
+        const ocrReadyImg = await enhanceImageForOcr(file);
+
         statusEl.textContent = 'Rozpoznawanie tekstu...';
         const worker = await Tesseract.createWorker('pol', 1, {
           logger: (m) => {
@@ -1515,12 +1671,17 @@
             }
           }
         });
-        const { data } = await worker.recognize(compressed);
+        await worker.setParameters({ tessedit_pageseg_mode: '6' });
+        const { data } = await worker.recognize(ocrReadyImg);
         await worker.terminate();
 
         const parsed = parseReceiptText(data.text || '');
         let foundAny = false;
 
+        if (parsed.fuelType) {
+          document.getElementById('fuel-type').value = parsed.fuelType;
+          foundAny = true;
+        }
         if (parsed.date) {
           document.getElementById('fuel-date').value = parsed.date;
           foundAny = true;
@@ -1547,8 +1708,8 @@
         }
 
         statusEl.textContent = foundAny
-          ? 'Wpisano rozpoznane dane — sprawdź i zapisz'
-          : 'Nie wykryto liczb — wpisz dane ręcznie';
+          ? 'Rozpoznano dane — sprawdź i zapisz'
+          : 'Nie wykryto wszystkich pól — wpisz ręcznie';
       } catch (err) {
         console.error('OCR error:', err);
         statusEl.textContent = 'Błąd skanowania — wpisz dane ręcznie';
@@ -1560,11 +1721,15 @@
     function parseReceiptText(rawText) {
       const text = rawText.replace(/\u00a0/g, ' ');
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const result = { date: '', cost: 0, liters: 0, pricePerLiter: 0, station: '' };
+      const result = { date: '', cost: 0, liters: 0, pricePerLiter: 0, station: '', fuelType: '' };
 
-      // Stacja paliw
-      const stations = ['ORLEN', 'SHELL', 'BP', 'CIRCLE K', 'MOYA', 'AMIC', 'LOTOS', 'AVIA', 'HUZAR', 'WATKEM', 'AUCHAN', 'CARREFOUR'];
       const upperAll = text.toUpperCase();
+      if (/\bLPG\b|\bAUTOGAZ\b|\bGAZ\b/.test(upperAll)) result.fuelType = 'LPG';
+      else if (/\bPB\s*98\b|\b98\b/.test(upperAll)) result.fuelType = 'Pb98';
+      else if (/\bPB\s*95\b|\bE10\b|\bBENZYNA\b/.test(upperAll)) result.fuelType = 'Pb95';
+      else if (/\bON\b|\bDIESEL\b|\bOLEJ NAP/.test(upperAll)) result.fuelType = 'ON (Diesel)';
+
+      const stations = ['ORLEN', 'SHELL', 'BP', 'CIRCLE K', 'MOYA', 'AMIC', 'LOTOS', 'AVIA', 'HUZAR', 'WATKEM', 'AUCHAN', 'CARREFOUR'];
       for (const s of stations) {
         if (upperAll.includes(s)) {
           result.station = s.charAt(0) + s.slice(1).toLowerCase();
@@ -1572,7 +1737,6 @@
         }
       }
 
-      // Data YYYY-MM-DD lub DD.MM.YYYY / DD-MM-YYYY
       const isoMatch = text.match(/\b(20\d{2})[-/.](0[1-9]|1[0-2])[-/.](0[1-9]|[12]\d|3[01])\b/);
       if (isoMatch) {
         result.date = `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
@@ -1585,21 +1749,29 @@
 
       const toNum = (str) => parseFloat(str.replace(/\s+/g, '').replace(',', '.'));
 
-      // Litry (np. 42,50 L / 42.50l)
-      const litersMatch = text.match(/(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:l|litr(?:y|ów)?)\b/i);
-      if (litersMatch) {
-        const val = toNum(litersMatch[1]);
-        if (val > 0 && val < 500) result.liters = val;
+      // Szukanie litrów na paragonie
+      const litersPatterns = [
+        /(\d{1,3}(?:[.,]\d{1,3})?)\s*(?:l|litr(?:y|ów)?)\b/i,
+        /(?:ilość|litry|objętość)\s*[:\-]?\s*(\d{1,3}(?:[.,]\d{1,3})?)/i,
+        /(\d{1,3}[.,]\d{2,3})\s*[xX*]\s*\d{1,2}[.,]\d{2}/
+      ];
+      for (const pat of litersPatterns) {
+        const m = text.match(pat);
+        if (m) {
+          const val = toNum(m[1]);
+          if (val > 0.2 && val < 300) {
+            result.liters = val;
+            break;
+          }
+        }
       }
 
-      // Cena za litr (np. 6,29 zł/l lub 6.29/L)
       const priceMatch = text.match(/(\d{1,2}[.,]\d{2,3})\s*(?:zł\s*\/\s*l|\/\s*l|pln\s*\/\s*l)/i);
       if (priceMatch) {
         const val = toNum(priceMatch[1]);
         if (val > 1 && val < 20) result.pricePerLiter = val;
       }
 
-      // Kwota całkowita (szukamy linii z SUMA / RAZEM / DO ZAPŁATY / PLN)
       const totalLine = [...lines].reverse().find(l => /(suma|razem|do zapłaty|zapłacono|pln)/i.test(l));
       if (totalLine) {
         const nums = [...totalLine.matchAll(/(\d{1,4}(?:\s?\d{3})*[.,]\d{2})/g)].map(m => toNum(m[1]));
@@ -1608,11 +1780,18 @@
         }
       }
 
-      // Awaryjnie największa kwota na paragonie
       if (!result.cost) {
         const allNums = [...text.matchAll(/\b(\d{1,4}[.,]\d{2})\b/g)].map(m => toNum(m[1])).filter(n => n > 5 && n < 5000);
         if (allNums.length > 0) {
           result.cost = Math.max(...allNums);
+        }
+      }
+
+      // Jeśli nie rozpoznano litrów wprost, ale mamy kwotę i cenę/L, obliczamy litry
+      if (!result.liters && result.cost > 0 && result.pricePerLiter > 0) {
+        const calcLiters = result.cost / result.pricePerLiter;
+        if (calcLiters > 0.2 && calcLiters < 300) {
+          result.liters = Math.round(calcLiters * 100) / 100;
         }
       }
 
@@ -1674,9 +1853,25 @@
       const sorted = [...logs].sort((a, b) => (a.date || '').localeCompare(b.date || '') || ((a.mileage || 0) - (b.mileage || 0)));
       const totalCost = sorted.reduce((s, f) => s + (Number(f.cost) || 0), 0);
       const totalLiters = sorted.reduce((s, f) => s + (Number(f.liters) || 0), 0);
-      const avgPrice = totalLiters > 0 ? totalCost / totalLiters : 0;
 
-      // Średnie spalanie między kolejnymi pełnymi tankowaniami z podanym przebiegiem
+      // Średnia cena/litr osobno dla każdego rodzaju paliwa (np. LPG i PB osobno)
+      const byFuel = {};
+      sorted.forEach(f => {
+        const type = f.fuelType || 'Paliwo';
+        const c = Number(f.cost) || 0;
+        const l = Number(f.liters) || 0;
+        if (l > 0) {
+          if (!byFuel[type]) byFuel[type] = { cost: 0, liters: 0 };
+          byFuel[type].cost += c;
+          byFuel[type].liters += l;
+        }
+      });
+
+      const avgPriceByFuel = Object.entries(byFuel).map(([type, v]) => ({
+        type,
+        avg: v.cost / v.liters
+      }));
+
       const fullWithMileage = sorted.filter(f => f.fullTank !== false && Number(f.mileage) > 0 && Number(f.liters) > 0);
       let consSum = 0;
       let consCount = 0;
@@ -1691,7 +1886,16 @@
       }
       const avgConsumption = consCount > 0 ? consSum / consCount : null;
 
-      return { totalCost, totalLiters, avgPrice, avgConsumption };
+      return { totalCost, totalLiters, avgPriceByFuel, avgConsumption };
+    }
+
+    function renderAvgPricesHtml(avgPriceByFuel, emptyText = '—') {
+      if (!avgPriceByFuel || avgPriceByFuel.length === 0) {
+        return `<span>${emptyText}</span>`;
+      }
+      return avgPriceByFuel.map(item =>
+        `<div>${escapeHtml(item.type)}: ${item.avg.toFixed(2).replace('.', ',')} zł/L</div>`
+      ).join('');
     }
 
     function renderFuelView() {
@@ -1705,8 +1909,18 @@
       const stats = computeFuelStats(logs);
       document.getElementById('fuel-stat-cost').textContent = `${formatNumber(Math.round(stats.totalCost * 100) / 100)} zł`;
       document.getElementById('fuel-stat-liters').textContent = `${stats.totalLiters.toFixed(2).replace('.', ',')} L`;
-      document.getElementById('fuel-stat-avg-price').textContent = stats.avgPrice > 0 ? `${stats.avgPrice.toFixed(2).replace('.', ',')} zł/L` : '0,00 zł/L';
+      document.getElementById('fuel-stat-avg-price').innerHTML = renderAvgPricesHtml(stats.avgPriceByFuel, '0,00 zł/L');
       document.getElementById('fuel-stat-avg-cons').textContent = stats.avgConsumption !== null ? `${stats.avgConsumption.toFixed(1).replace('.', ',')} L/100km` : '—';
+
+      // Bieżący miesiąc
+      const ym = getCurrentYearMonth();
+      const [yStr, mStr] = ym.split('-');
+      document.getElementById('fuel-month-label').textContent = `${mStr}.${yStr}`;
+      const monthLogs = logs.filter(f => (f.date || '').startsWith(ym));
+      const monthStats = computeFuelStats(monthLogs);
+      document.getElementById('fuel-month-cost').textContent = `${formatNumber(Math.round(monthStats.totalCost * 100) / 100)} zł`;
+      document.getElementById('fuel-month-liters').textContent = `${monthStats.totalLiters.toFixed(2).replace('.', ',')} L`;
+      document.getElementById('fuel-month-avg-price').innerHTML = renderAvgPricesHtml(monthStats.avgPriceByFuel, '—');
 
       const listEl = document.getElementById('fuel-logs-list');
       if (logs.length === 0) {
@@ -1759,6 +1973,9 @@
         .filter(f => f.carId === car.id)
         .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       const stats = computeFuelStats(logs);
+      const avgPricesText = stats.avgPriceByFuel.length > 0
+        ? stats.avgPriceByFuel.map(x => `${escapeHtml(x.type)}: ${x.avg.toFixed(2).replace('.', ',')} zł/L`).join('<br/>')
+        : '—';
 
       const pdfContent = document.getElementById('pdf-content');
       pdfContent.innerHTML = `
@@ -1776,7 +1993,7 @@
           <tr>
             <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Suma wydatków:</strong><br/><strong>${stats.totalCost.toFixed(2).replace('.', ',')} zł</strong></td>
             <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Łącznie paliwa:</strong><br/><strong>${stats.totalLiters.toFixed(2).replace('.', ',')} L</strong></td>
-            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Śr. cena / litr:</strong><br/><strong>${stats.avgPrice > 0 ? stats.avgPrice.toFixed(2).replace('.', ',') + ' zł/L' : '—'}</strong></td>
+            <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Śr. cena / litr:</strong><br/><strong>${avgPricesText}</strong></td>
             <td style="border: 1px solid #cbd5e1; padding: 6px 8px; width: 25%; background: #f8fafc;"><strong>Śr. spalanie:</strong><br/><strong>${stats.avgConsumption !== null ? stats.avgConsumption.toFixed(1).replace('.', ',') + ' L/100km' : '—'}</strong></td>
           </tr>
         </table>
@@ -1883,7 +2100,7 @@
     }
 
     // ==========================================
-    // ZAKŁADKA PDF / WIĘCEJ (ASSISTANCE + BACKUP)
+    // ZAKŁADKA PDF / WIĘCEJ
     // ==========================================
     function renderMore() {
       const car = getActiveCar();
@@ -2020,15 +2237,23 @@
     // ==========================================
     // KOPIA ZAPASOWA JSON + KOMPRESJA ZDJĘĆ
     // ==========================================
-    function exportBackupJson() {
+    function exportBackupJsonFile() {
+      const filename = `Fura_Kopia_${getTodayISO()}.json`;
       const dataStr = JSON.stringify(state, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Fura_Kopia_${getTodayISO()}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
+      return filename;
+    }
+
+    function exportBackupJson() {
+      exportBackupJsonFile();
+      localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ anchorDate: Date.now() }));
+      updateMonthlyBackupBanner();
     }
 
     function importBackupJson(event) {
@@ -2053,6 +2278,7 @@
           state.repairs = parsed.repairs;
           state.fuelLogs = Array.isArray(parsed.fuelLogs) ? parsed.fuelLogs : [];
           saveState();
+          localStorage.setItem(BACKUP_META_KEY, JSON.stringify({ anchorDate: Date.now() }));
           goToGarage();
           alert('Kopia zapasowa została przywrócona.');
         } catch (err) {
@@ -2108,6 +2334,7 @@
 
     // Start aplikacji
     loadState();
+    getBackupMeta();
     renderAll();
   </script>
 </body>
